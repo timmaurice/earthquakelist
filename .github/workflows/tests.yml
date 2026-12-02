@@ -84,7 +84,7 @@ jobs:
 
       - name: Run tests (offline)
         run: |
-          # Run the full test suite offline: pytest.ini has pytest-socket block the network.
+          # Run the full test suite offline: pytest-homeassistant blocks the network.
           PYTHONPATH=. pytest tests
 
   test-frontend:
