@@ -48,13 +48,19 @@ Translate all the values in both new files and submit a pull request with your c
 
 ## Installation
 
+<!-- ha-marketplace:exclude-start -->
+
 ### Marketplace or HACS (Recommended)
 
 This integration is in the default catalog. From Home Assistant 2026.11, find it under **Settings** → **Marketplace**; on earlier versions, in the [Home Assistant Community Store (HACS)](https://hacs.xyz/). The button opens it in whichever of the two your Home Assistant has:
 
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=timmaurice&repository=earthquakelist&category=integration" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open this repository in the Marketplace or HACS of your Home Assistant instance." /></a>
 
+<!-- ha-marketplace:exclude-end -->
+
 After installing from HACS, restart Home Assistant. The Marketplace sets up a new integration without a restart.
+
+<!-- ha-marketplace:exclude-start -->
 
 <details>
 <summary>Manual Installation</summary>
@@ -63,6 +69,8 @@ After installing from HACS, restart Home Assistant. The Marketplace sets up a ne
 2.  Restart Home Assistant.
 
 </details>
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
