@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from conftest import MockConfigEntry
 
 from homeassistant.const import ATTR_ICON
 from homeassistant.helpers.entity import EntityDescription
@@ -126,9 +126,7 @@ def test_every_translation_key_has_an_icon(platform) -> None:
     assert set(platform_icons) == {d.translation_key for d in descriptions}
 
 
-async def test_the_sensor_leaves_its_icon_to_icons_json(
-    hass, enable_custom_integrations
-) -> None:
+async def test_the_sensor_leaves_its_icon_to_icons_json(hass) -> None:
     """The state carries no `icon` attribute; Home Assistant resolves it instead.
 
     A hardcoded `icon=` put `mdi:pulse` on every state as an attribute. With
@@ -172,9 +170,7 @@ async def test_the_sensor_leaves_its_icon_to_icons_json(
     assert icons[DOMAIN]["sensor"]["latest_earthquake"] == {"default": "mdi:pulse"}
 
 
-async def test_empty_result_still_reports_the_filter(
-    hass, enable_custom_integrations
-) -> None:
+async def test_empty_result_still_reports_the_filter(hass) -> None:
     """Without a match the sensor keeps min_magnitude/max_distance for the card."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -238,9 +234,7 @@ def test_earthquake_list_is_not_recorded() -> None:
     assert "earthquakes" in EarthquakeListSensor._unrecorded_attributes
 
 
-async def test_a_failed_poll_keeps_the_last_earthquakes_and_marks_them_stale(
-    hass, enable_custom_integrations
-) -> None:
+async def test_a_failed_poll_keeps_the_last_earthquakes_and_marks_them_stale(hass) -> None:
     """An outage must not blank the card: the sensor keeps its last data.
 
     An unavailable state carries no attributes, so the sensor stays available
@@ -287,9 +281,7 @@ async def test_a_failed_poll_keeps_the_last_earthquakes_and_marks_them_stale(
     assert len(state.attributes["earthquakes"]) == 1
 
 
-async def test_a_failed_poll_after_an_empty_result_is_marked_stale(
-    hass, enable_custom_integrations
-) -> None:
+async def test_a_failed_poll_after_an_empty_result_is_marked_stale(hass) -> None:
     """A quiet place with a dead API must not keep saying "no earthquakes".
 
     The empty-result branch used to return before `stale` was set.

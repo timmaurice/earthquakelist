@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from conftest import MockConfigEntry
 
 from homeassistant.helpers.update_coordinator import UpdateFailed
 

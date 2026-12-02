@@ -2,7 +2,7 @@ name: earthquakelist-test
 services:
   homeassistant:
     container_name: ha-earthquakelist-test
-    image: homeassistant/home-assistant:2026.11.2
+    image: homeassistant/home-assistant:2026.12.0
     volumes:
       - ./config:/config
       # Mount the custom component directly into the container
