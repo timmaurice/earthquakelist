@@ -1,5 +1,6 @@
+# No pytest-homeassistant-custom-component: it pins one exact core and lags behind
+# releases. tests/conftest.py builds the test instance from the installed core.
 homeassistant
-pytest-homeassistant-custom-component
 pytest
 pytest-asyncio
 pytest-socket

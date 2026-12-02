@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from conftest import MockConfigEntry
 
 from homeassistant.config_entries import ConfigEntryState
 
@@ -50,9 +50,7 @@ def test_every_platform_leaves_updates_unthrottled(platform) -> None:
     assert module.PARALLEL_UPDATES == 0
 
 
-async def test_the_coordinator_lives_on_the_entry(
-    hass, enable_custom_integrations
-) -> None:
+async def test_the_coordinator_lives_on_the_entry(hass) -> None:
     """Setup hands the coordinator to the platforms through runtime_data.
 
     Nothing per entry goes into hass.data any more, so an unload has nothing to
@@ -95,9 +93,7 @@ async def test_the_coordinator_lives_on_the_entry(
     assert DOMAIN not in hass.data
 
 
-async def test_runtime_data_holds_the_coordinator_class(
-    hass, enable_custom_integrations
-) -> None:
+async def test_runtime_data_holds_the_coordinator_class(hass) -> None:
     """Setup stores an EarthquakeListCoordinator bound to its own entry.
 
     The platforms and diagnostics read entry.runtime_data as that class, so a
