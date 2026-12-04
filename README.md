@@ -163,6 +163,8 @@ An [automation blueprint](blueprints/automation/timmaurice/earthquake_notify.yam
 
 All data is provided by the public API behind [earthquakelist.org](https://earthquakelist.org). This integration is not affiliated with earthquakelist.org. Each configured location polls independently every 15 minutes.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Development
 
 <details>
@@ -212,6 +214,8 @@ When you're done, run `docker compose down` to stop the environment. Your config
 From a fresh clone, `npm ci && npm run build && npm run test:e2e` is all it takes (Playwright's browser: `npx playwright install chromium`). The suite seeds `config/configuration.yaml`, starts the compose Home Assistant, onboards it (admin / password) if it is new, and runs against it. CI runs the same in `.github/workflows/e2e.yml`.
 
 </details>
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Contributions
 
