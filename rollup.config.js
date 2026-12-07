@@ -114,7 +114,7 @@ export default {
         if (filePath.endsWith('.scss')) {
           code = compile(filePath, { style: dev ? 'expanded' : 'compressed' }).css.toString();
         }
-        const result = await postcss([cssnano({ preset: 'default' })]).process(code, { from: undefined });
+        const result = await postcss([cssnano()]).process(code, { from: undefined });
         return result.css;
       },
     }),
