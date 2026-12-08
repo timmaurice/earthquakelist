@@ -2,9 +2,9 @@ blueprint:
   name: Earthquake List - Notify on New Earthquake
   description: >-
     Sends a notification whenever a new matching earthquake is reported by an
-    Earthquake List sensor. Triggers on the sensor's `time` attribute rather
+    Earthquake List sensor. Triggers on the sensor's `earthquakes` list rather
     than its state, so it still fires when consecutive earthquakes share the
-    same magnitude. Optionally require a higher minimum magnitude than the
+    same magnitude or a quake is reported after a newer one. Optionally require a higher minimum magnitude than the
     sensor itself is configured for, or restrict to tsunami/impact alerts only.
   domain: automation
   source_url: https://github.com/timmaurice/earthquakelist/blob/main/blueprints/automation/timmaurice/earthquake_notify.yaml
@@ -93,7 +93,8 @@ variables:
 trigger:
   - trigger: state
     entity_id: !input earthquake_sensor
-    attribute: time
+    # Not the newest quake's time: a quake reported late lands below it.
+    attribute: earthquakes
 
 condition:
   - condition: template
