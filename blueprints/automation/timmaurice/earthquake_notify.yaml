@@ -59,14 +59,17 @@ variables:
   # The strongest quake whose id was not in the previous poll. Ids, not the newest
   # quake's time: a withdrawn newest quake brings an older one back on top, and one
   # poll can add a weak newest quake together with a stronger, slightly older one.
+  # An available sensor without a match leaves the list out: that is an empty list,
+  # so its first quake counts as new. Only an unavailable sensor has no list at all.
   quake: >-
-    {%- set before = trigger.from_state.attributes.get('earthquakes')
-    if trigger is defined and trigger.from_state is not none else none %}
+    {%- set before = trigger.from_state.attributes.get('earthquakes', [])
+    if trigger is defined and trigger.from_state is not none
+    and trigger.from_state.state != 'unavailable' else none %}
     {%- set after = trigger.to_state.attributes.get('earthquakes')
     if trigger is defined and trigger.to_state is not none else none %}
     {{- (after | rejectattr('id', 'in', before | map(attribute='id') | list)
     | selectattr('magnitude', 'number') | sort(attribute='magnitude', reverse=true)
-    | first | default(none, true)) if before and after else none }}
+    | first | default(none, true)) if before is not none and after else none }}
   place: >-
     {{ (quake.get('place') or quake.get('location') or trigger.to_state.name) if quake else none }}
   magnitude: '{{ quake.magnitude if quake else none }}'

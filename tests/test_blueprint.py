@@ -226,6 +226,21 @@ async def test_notifies_a_new_quake(hass: HomeAssistant) -> None:
     assert title == "New Earthquake - M4.0 near Corfu"
 
 
+async def test_notifies_the_first_quake_after_an_empty_list(
+    hass: HomeAssistant,
+) -> None:
+    """With no match the sensor leaves `earthquakes` out, so the first quake was never new."""
+    empty = State(
+        "sensor.earthquakelist_corfu_latest_earthquake",
+        "unknown",
+        {"monitored_place": "Corfu", "min_magnitude": 3.0, "max_distance": 50},
+    )
+
+    title = _notification(hass, empty, _sensor([NEWEST]))
+
+    assert title == "New Earthquake - M4.0 near Corfu"
+
+
 async def test_withdrawn_newest_quake_does_not_reannounce_the_previous_one(
     hass: HomeAssistant,
 ) -> None:
