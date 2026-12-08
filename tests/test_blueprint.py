@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
 
 import pytest
 
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers.template import Template
+from homeassistant.setup import async_setup_component
 from homeassistant.util.yaml import load_yaml
+from pytest_homeassistant.common import async_mock_service
 
 BLUEPRINT = (
     Path(__file__).resolve().parent.parent
@@ -226,6 +229,21 @@ async def test_notifies_a_new_quake(hass: HomeAssistant) -> None:
     assert title == "New Earthquake - M4.0 near Corfu"
 
 
+async def test_notifies_the_first_quake_after_an_empty_list(
+    hass: HomeAssistant,
+) -> None:
+    """With no match the sensor leaves `earthquakes` out, so the first quake was never new."""
+    empty = State(
+        "sensor.earthquakelist_corfu_latest_earthquake",
+        "unknown",
+        {"monitored_place": "Corfu", "min_magnitude": 3.0, "max_distance": 50},
+    )
+
+    title = _notification(hass, empty, _sensor([NEWEST]))
+
+    assert title == "New Earthquake - M4.0 near Corfu"
+
+
 async def test_withdrawn_newest_quake_does_not_reannounce_the_previous_one(
     hass: HomeAssistant,
 ) -> None:
@@ -247,3 +265,46 @@ async def test_strong_older_quake_in_the_same_poll_is_not_missed(
     )
 
     assert title == "New Earthquake - M5.5 near Paxos"
+
+
+async def test_quake_published_late_triggers_the_automation(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """A quake older than the newest one, reported a poll later, leaves `time` unchanged.
+
+    The automation triggered on `time`, so it never ran for such a quake.
+    """
+    hass.config.config_dir = str(tmp_path)
+    folder = tmp_path / "blueprints" / "automation" / "timmaurice"
+    folder.mkdir(parents=True)
+    shutil.copy(BLUEPRINT, folder)
+    calls = async_mock_service(hass, "test", "notify")
+    entity = "sensor.earthquakelist_corfu_latest_earthquake"
+    late = _quake("late", 4.8, "2026-11-15T09:58:00+00:00", "Paxos")
+    hass.states.async_set(entity, "4.0", {**NEWEST, "earthquakes": [NEWEST, OLDER]})
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "use_blueprint": {
+                    "path": "timmaurice/earthquake_notify.yaml",
+                    "input": {
+                        "earthquake_sensor": entity,
+                        "notify_action": [
+                            {"action": "test.notify", "data": {"title": "{{ title }}"}}
+                        ],
+                    },
+                }
+            }
+        },
+    )
+
+    hass.states.async_set(
+        entity, "4.0", {**NEWEST, "earthquakes": [NEWEST, late, OLDER]}
+    )
+    await hass.async_block_till_done()
+
+    assert [call.data["title"] for call in calls] == [
+        "New Earthquake - M4.8 near Paxos"
+    ]
