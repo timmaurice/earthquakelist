@@ -39,7 +39,7 @@ const CORE_TILES_COMPONENT = 'map_tiles';
 const CORE_TILES_LIGHT_STYLE = '/static/map/light.json';
 const CORE_TILES_DARK_STYLE = '/static/map/dark.json';
 // Everything the style then pulls — TileJSON, vector tiles, glyphs, sprites — lives under this
-// prefix, and every one of them is refused with 401 unless the request carries a token.
+// prefix, and every one of them is refused with 403 unless the request carries a token.
 const CORE_TILES_API_PREFIX = '/api/map_tiles/';
 // Tokens rotate every 30 minutes, with the previous one staying valid. Renewing well inside
 // that window means a tile request is never made with an expired token.
@@ -214,8 +214,10 @@ export class EarthquakeListMap extends LitElement {
       this._coreTilesToken = response.token;
       return response.token;
     } catch (err) {
-      this._coreTilesToken = null;
-      this._warnCoreTilesFallback('Could not get a map_tiles token', err);
+      // A failed renewal keeps the old token: it stays valid long enough for the next try.
+      if (this._coreTilesToken === null) {
+        this._warnCoreTilesFallback('Could not get a map_tiles token', err);
+      }
       return null;
     }
   }
@@ -266,7 +268,7 @@ export class EarthquakeListMap extends LitElement {
   };
 
   // Not just the tiles: the style's TileJSON, glyphs and sprites are all served from the same
-  // proxy and all 401 without a token. The path is what identifies them, not a prefix of the
+  // proxy and all 403 without a token. The path is what identifies them, not a prefix of the
   // string — a third-party URL that merely mentions the proxy in its query must not be handed
   // this instance's token.
   private _isCoreTilesUrl(url: string): boolean {

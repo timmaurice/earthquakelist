@@ -661,6 +661,33 @@ describe('EarthquakeListMap', () => {
       // auto defers to Home Assistant in both directions.
       await mount(dunkleHass(), undefined, 'auto');
       expect(stil()).toBe('/static/map/dark.json');
+    it('keeps the old token when a renewal fails', async () => {
+      const setInterval = vi.spyOn(window, 'setInterval');
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const hass = coreTilesHass();
+        await mount(hass);
+        const [renew] = setInterval.mock.calls.at(-1)! as unknown as [() => void];
+        const { transformRequest } = lastMapOptions();
+        const tile = 'http://ha.local/api/map_tiles/vector/3/4/2.mvt';
+
+        vi.mocked(hass.callWS).mockRejectedValueOnce(new Error('connection lost'));
+        renew();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(transformRequest!(tile).url).toBe(`${tile}?token=${'a'.repeat(64)}`);
+        // The proxy is still in use, so nothing may claim a fallback to OpenFreeMap.
+        expect(warn).not.toHaveBeenCalled();
+
+        vi.mocked(hass.callWS).mockResolvedValueOnce({ token: 'c'.repeat(64) });
+        renew();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(transformRequest!(tile).url).toBe(`${tile}?token=${'c'.repeat(64)}`);
+      } finally {
+        setInterval.mockRestore();
+        warn.mockRestore();
+      }
+    });
+
       await mount(helleHass(), undefined, 'auto');
       expect(stil()).toBe('/static/map/light.json');
     });
