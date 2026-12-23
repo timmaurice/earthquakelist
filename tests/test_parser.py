@@ -30,10 +30,7 @@ def test_parse_search_results_from_corfu_fixture() -> None:
     assert result.name == "Corfu"
     assert result.geo_type == "place"
     assert result.geo_id == "2042"
-    assert result.country_code == "GR"
     assert result.description == "Place in Ionian Islands, Greece"
-    assert result.population == 27003
-    assert result.link_url == "greece/ionian-islands/corfu/"
 
 
 def test_parse_search_results_tolerates_malformed_entries() -> None:
@@ -76,7 +73,6 @@ def test_parse_earthquakes_from_corfu_fixture() -> None:
     assert earthquake.distance_km == pytest.approx(45)
     assert earthquake.direction == "N"
     assert earthquake.place_name == "Corfu"
-    assert earthquake.place_url == "greece/ionian-islands/corfu/"
     assert earthquake.alert_level is None
     assert earthquake.alert_tsunami is False
     assert earthquake.mmi == pytest.approx(0)
@@ -95,6 +91,27 @@ def test_parse_earthquake_tolerates_malformed_entries() -> None:
     assert parse_earthquake("not-a-dict") is None
     assert parse_earthquake({"dist": "45"}) is None
     assert parse_earthquake({"eq": {}}) is None
+
+
+@pytest.mark.parametrize("time", [1766000000000, "1e400", 10**400, float("inf")])
+def test_parse_earthquake_drops_an_impossible_time(time) -> None:
+    """Milliseconds or an infinite value must not fail the whole poll."""
+    earthquake = parse_earthquake({"eq": {"id": "1", "time": time}})
+
+    assert earthquake is not None
+    assert earthquake.time is None
+
+
+@pytest.mark.parametrize("number", ["inf", "nan", float("inf"), float("nan"), 10**400])
+def test_parse_earthquake_drops_numbers_that_are_not_finite(number) -> None:
+    """json.loads accepts Infinity and NaN, and "inf" passes float()."""
+    earthquake = parse_earthquake(
+        {"eq": {"id": "1", "metric_felt": number, "metric_magnitude": number}}
+    )
+
+    assert earthquake is not None
+    assert earthquake.felt is None
+    assert earthquake.magnitude is None
 
 
 def test_parse_earthquake_reads_true_alert_and_tsunami_flags() -> None:
@@ -168,9 +185,7 @@ def test_parse_search_results_from_greece_fixture() -> None:
     country = results[0]
     assert country.name == "Greece"
     assert country.geo_id == "21"
-    assert country.country_code == "GR"
     assert country.description == "Country in Europe"
-    assert country.population is None
     assert results[1].display_name == "West Greece (Greece)"
 
 

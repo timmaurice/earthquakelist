@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
+import math
 from typing import Any
 from urllib.parse import urljoin
 
@@ -11,18 +12,28 @@ from .const import BASE_URL
 
 
 def _to_float(value: Any) -> float | None:
-    """Safely convert a value to float."""
+    """Safely convert a value to a finite float (json accepts NaN and Infinity)."""
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return None
+    return number if math.isfinite(number) else None
 
 
 def _to_int(value: Any) -> int | None:
     """Safely convert a value to int."""
+    number = _to_float(value)
+    return None if number is None else int(number)
+
+
+def _to_datetime(value: Any) -> datetime | None:
+    """Safely convert a UTC unix timestamp in seconds to a datetime."""
+    timestamp = _to_int(value)
+    if timestamp is None:
+        return None
     try:
-        return int(float(value))
-    except (TypeError, ValueError):
+        return datetime.fromtimestamp(timestamp, tz=UTC)
+    except (ValueError, OverflowError, OSError):
         return None
 
 
@@ -45,8 +56,7 @@ def _to_absolute_url(value: Any) -> str | None:
 
     The API returns news links as paths like "/news/2025/12/27/...", which a
     browser would resolve against the Home Assistant instance rather than
-    earthquakelist.org. `place_url`/`link_url` are relative in the same way, but
-    are not rendered anywhere, so they are left untouched.
+    earthquakelist.org.
     """
     link = _to_str(value)
     return urljoin(BASE_URL, link) if link else None
@@ -59,10 +69,7 @@ class SearchResult:
     name: str
     geo_type: str
     geo_id: str
-    country_code: str | None = None
     description: str | None = None
-    population: int | None = None
-    link_url: str | None = None
 
     @property
     def display_name(self) -> str:
@@ -93,7 +100,6 @@ class EarthquakeData:
     distance_km: float | None = None
     direction: str | None = None
     place_name: str | None = None
-    place_url: str | None = None
     alert_level: str | None = None
     alert_tsunami: bool = False
     mmi: float | None = None
@@ -128,10 +134,7 @@ def parse_search_results(data: Any) -> list[SearchResult]:
                 name=name,
                 geo_type=geo_type,
                 geo_id=str(geo_id),
-                country_code=_to_str(item.get("code")),
                 description=_to_str(item.get("desc")),
-                population=_to_int(item.get("population")),
-                link_url=_to_str(item.get("link_url")),
             )
         )
 
@@ -167,14 +170,11 @@ def parse_earthquake(item: Any) -> EarthquakeData | None:
 
     place = item.get("place") if isinstance(item.get("place"), dict) else {}
 
-    # `time` is the UTC unix timestamp; `time_utc` is a human-readable string.
-    timestamp = _to_int(eq.get("time"))
-    time = datetime.fromtimestamp(timestamp, tz=UTC) if timestamp is not None else None
-
     return EarthquakeData(
         id=str(eq_id),
         magnitude=_to_float(eq.get("metric_magnitude")),
-        time=time,
+        # `time` is the UTC unix timestamp; `time_utc` is a human-readable string.
+        time=_to_datetime(eq.get("time")),
         location_text=_to_str(eq.get("location_text")),
         location_lat=_to_float(eq.get("location_lat")),
         location_lng=_to_float(eq.get("location_lng")),
@@ -182,7 +182,6 @@ def parse_earthquake(item: Any) -> EarthquakeData | None:
         distance_km=_to_float(item.get("dist")),
         direction=_to_str(item.get("dir")),
         place_name=_to_str(place.get("place")),
-        place_url=_to_str(place.get("url")),
         alert_level=_to_str(eq.get("alert_level")),
         alert_tsunami=_to_bool(eq.get("alert_tsunami")),
         mmi=_to_float(eq.get("metric_mmi")),

@@ -26,7 +26,6 @@ def _make_flow() -> EarthquakeListConfigFlow:
             name="Corfu",
             geo_type="place",
             geo_id="2042",
-            country_code="GR",
             description="Place in Ionian Islands, Greece",
         )
     }
