@@ -408,6 +408,35 @@ describe('EarthquakeListMap', () => {
     expect((el as unknown as { _map: unknown })._map).toBeUndefined();
   });
 
+  it('waits before it retries a failed init, instead of on every hass change', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const timeout = vi.spyOn(window, 'setTimeout');
+    try {
+      maplibreMock.Map.mockImplementationOnce(function () {
+        throw new Error('MapLibre did not load');
+      });
+      const el = new EarthquakeListMap();
+      el.hass = makeHass();
+      document.body.appendChild(el);
+      await vi.waitFor(() => expect(error).toHaveBeenCalledTimes(1));
+
+      for (let i = 0; i < 3; i++) {
+        el.hass = makeHass();
+        await el.updateComplete;
+      }
+      expect(maplibreMock.Map).toHaveBeenCalledTimes(1);
+
+      const retry = timeout.mock.calls.find(([, delay]) => delay === 30_000)![0] as () => void;
+      retry();
+      el.hass = makeHass();
+      await waitForMap(el);
+      expect(maplibreMock.Map).toHaveBeenCalledTimes(2);
+    } finally {
+      error.mockRestore();
+      timeout.mockRestore();
+    }
+  });
+
   it('includes offshore, felt-report and news-link info in the popup HTML', async () => {
     const el = new EarthquakeListMap();
     el.hass = makeHass();
@@ -632,6 +661,33 @@ describe('EarthquakeListMap', () => {
       }
     });
 
+    it('keeps the old token when a renewal fails', async () => {
+      const setInterval = vi.spyOn(window, 'setInterval');
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const hass = coreTilesHass();
+        await mount(hass);
+        const [renew] = setInterval.mock.calls.at(-1)! as unknown as [() => void];
+        const { transformRequest } = lastMapOptions();
+        const tile = 'http://ha.local/api/map_tiles/vector/3/4/2.mvt';
+
+        vi.mocked(hass.callWS).mockRejectedValueOnce(new Error('connection lost'));
+        renew();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(transformRequest!(tile).url).toBe(`${tile}?token=${'a'.repeat(64)}`);
+        // The proxy is still in use, so nothing may claim a fallback to OpenFreeMap.
+        expect(warn).not.toHaveBeenCalled();
+
+        vi.mocked(hass.callWS).mockResolvedValueOnce({ token: 'c'.repeat(64) });
+        renew();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(transformRequest!(tile).url).toBe(`${tile}?token=${'c'.repeat(64)}`);
+      } finally {
+        setInterval.mockRestore();
+        warn.mockRestore();
+      }
+    });
+
     it('forces OpenFreeMap when tileSource is openfreemap, proxy or not', async () => {
       const hass = coreTilesHass();
       await mount(hass, 'openfreemap');
@@ -661,33 +717,6 @@ describe('EarthquakeListMap', () => {
       // auto defers to Home Assistant in both directions.
       await mount(dunkleHass(), undefined, 'auto');
       expect(stil()).toBe('/static/map/dark.json');
-    it('keeps the old token when a renewal fails', async () => {
-      const setInterval = vi.spyOn(window, 'setInterval');
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      try {
-        const hass = coreTilesHass();
-        await mount(hass);
-        const [renew] = setInterval.mock.calls.at(-1)! as unknown as [() => void];
-        const { transformRequest } = lastMapOptions();
-        const tile = 'http://ha.local/api/map_tiles/vector/3/4/2.mvt';
-
-        vi.mocked(hass.callWS).mockRejectedValueOnce(new Error('connection lost'));
-        renew();
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        expect(transformRequest!(tile).url).toBe(`${tile}?token=${'a'.repeat(64)}`);
-        // The proxy is still in use, so nothing may claim a fallback to OpenFreeMap.
-        expect(warn).not.toHaveBeenCalled();
-
-        vi.mocked(hass.callWS).mockResolvedValueOnce({ token: 'c'.repeat(64) });
-        renew();
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        expect(transformRequest!(tile).url).toBe(`${tile}?token=${'c'.repeat(64)}`);
-      } finally {
-        setInterval.mockRestore();
-        warn.mockRestore();
-      }
-    });
-
       await mount(helleHass(), undefined, 'auto');
       expect(stil()).toBe('/static/map/light.json');
     });

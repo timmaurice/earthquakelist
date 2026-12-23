@@ -191,7 +191,7 @@ All data is provided by the public API behind [earthquakelist.org](https://earth
     ```
 
 4.  **Build the frontend card:**
-    This command compiles `frontend/src/earthquakelist-card.ts` into `custom_components/earthquakelist/earthquakelist-card.js`.
+    This command compiles `frontend/src/earthquakelist-card.ts` into `custom_components/earthquakelist/earthquakelist-card.js`, and MapLibre GL into `earthquakelist-maplibre.js` next to it, which the card loads when it shows a map. Commit both.
 
     ```bash
     npm run build
