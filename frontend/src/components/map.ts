@@ -117,7 +117,7 @@ export class EarthquakeListMap extends LitElement {
 
   @state() private _isLocked = false;
   private _map: MapLibreMap | undefined = undefined;
-  private _quakeMarkers: Map<string, Marker> = new Map();
+  private _quakeMarkers: Map<string, { marker: Marker; popupContent: HTMLElement }> = new Map();
   private _maplibregl: typeof import('maplibre-gl') | undefined;
   private _resizeObserver: ResizeObserver | null = null;
   private _isInitializingMap = false;
@@ -650,30 +650,44 @@ export class EarthquakeListMap extends LitElement {
       // Rank newer quakes above older ones so the latest marker's pulse never paints under another.
       const zIndex = this.earthquakes.length - index + (isLatest ? 1000 : 0);
 
-      if (!this._quakeMarkers.has(key)) {
+      let entry = this._quakeMarkers.get(key);
+      if (!entry) {
         const wrapper = document.createElement('div');
-        wrapper.className = `eq-marker-wrapper${isLatest ? ' latest' : ''}`;
-        wrapper.style.zIndex = String(zIndex);
-        wrapper.innerHTML = `<div class="eq-marker ${severity}" style="width:${size}px;height:${size}px;">${
-          eq.magnitude !== undefined ? eq.magnitude.toFixed(1) : ''
-        }</div>`;
+        wrapper.className = 'eq-marker-wrapper';
+        wrapper.appendChild(document.createElement('div'));
 
-        const darkMode = this._darkMode;
+        // Own content element instead of setHTML(): MapLibre moves the focus into an open popup
+        // every time its content is set, which scrolls the dashboard to the map.
+        const popupContent = document.createElement('div');
         const popup = new maplibregl.Popup({
-          offset: size / 2 + 4,
-          className: darkMode ? 'eq-popup-dark' : 'eq-popup-light',
-        }).setHTML(this._buildPopupHtml(eq));
+          className: this._darkMode ? 'eq-popup-dark' : 'eq-popup-light',
+        }).setDOMContent(popupContent);
 
+
+      // Every time, not only for a new marker: a newer quake takes over as the latest one, and
+      // the API revises magnitudes and positions.
+      const { marker, popupContent } = entry;
+      const wrapper = marker.getElement();
+      wrapper.classList.toggle('latest', isLatest);
+      wrapper.style.zIndex = String(zIndex);
+      const badge = wrapper.firstElementChild as HTMLElement;
+      badge.className = `eq-marker ${severity}`;
+      badge.style.width = badge.style.height = `${size}px`;
+      badge.textContent = eq.magnitude?.toFixed(1) ?? '';
+      marker.setLngLat([eq.longitude, eq.latitude]);
+      popupContent.innerHTML = this._buildPopupHtml(eq);
+      marker.getPopup().setOffset(size / 2 + 4);
         const marker = new maplibregl.Marker({ element: wrapper })
           .setLngLat([eq.longitude, eq.latitude])
           .setPopup(popup)
           .addTo(this._map!);
-        this._quakeMarkers.set(key, marker);
+        entry = { marker, popupContent };
+        this._quakeMarkers.set(key, entry);
       }
     });
 
     // Remove markers that are no longer in the list
-    this._quakeMarkers.forEach((marker, key) => {
+    this._quakeMarkers.forEach(({ marker }, key) => {
       if (!seenKeys.has(key)) {
         marker.remove();
         this._quakeMarkers.delete(key);

@@ -61,13 +61,18 @@ const { maplibreMock, mapInstanceMock } = vi.hoisted(() => {
 
   function createMarkerInstanceMock(element: HTMLElement) {
     let lngLat: [number, number] | undefined;
+    let popup: unknown;
     const marker = {
       setLngLat: vi.fn((ll: [number, number]) => {
         lngLat = ll;
         return marker;
       }),
       getLngLat: vi.fn(() => lngLat),
-      setPopup: vi.fn(() => marker),
+      setPopup: vi.fn((p: unknown) => {
+        popup = p;
+        return marker;
+      }),
+      getPopup: vi.fn(() => popup),
       addTo: vi.fn(() => marker),
       remove: vi.fn(() => marker),
       getElement: vi.fn(() => element),
@@ -113,11 +118,12 @@ const { maplibreMock, mapInstanceMock } = vi.hoisted(() => {
     }),
     Popup: vi.fn().mockImplementation(function () {
       const popup = {
-        html: '',
-        setHTML: vi.fn(function (this: { html: string }, html: string) {
-          this.html = html;
+        content: undefined as HTMLElement | undefined,
+        setDOMContent: vi.fn((node: HTMLElement) => {
+          popup.content = node;
           return popup;
         }),
+        setOffset: vi.fn(() => popup),
       };
       return popup;
     }),
@@ -184,6 +190,46 @@ describe('EarthquakeListMap', () => {
     const markers = (el as unknown as { _quakeMarkers: Map<string, unknown> })._quakeMarkers;
     expect(markers.size).toBe(1);
     expect(markers.has('quake-1')).toBe(true);
+  });
+
+  it('updates the markers and popups it already shows when new data arrives', async () => {
+    const el = new EarthquakeListMap();
+    el.hass = makeHass();
+    el.earthquakes = [makeQuake({ id: 'a', magnitude: 4.6 }), makeQuake({ id: 'b', magnitude: 3.4, latitude: 41 })];
+    document.body.appendChild(el);
+    await waitForMap(el);
+
+    const entry = (id: string) =>
+      (
+        el as unknown as {
+          _quakeMarkers: Map<string, { marker: { getElement(): HTMLElement; getLngLat(): number[] } }>;
+        }
+      )._quakeMarkers.get(id)!;
+    const popupOfA = maplibreMock.Popup.mock.results[0].value;
+    expect(entry('a').marker.getElement().classList.contains('latest')).toBe(true);
+
+    // A newer quake comes in, and the API revises the size and position of the previous one.
+    el.earthquakes = [
+      makeQuake({ id: 'c', magnitude: 3.9, latitude: 42 }),
+      makeQuake({ id: 'a', magnitude: 5.1, longitude: 19.9 }),
+      makeQuake({ id: 'b', magnitude: 3.4, latitude: 41 }),
+    ];
+    await el.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const latest = ['a', 'b', 'c'].filter((id) => entry(id).marker.getElement().classList.contains('latest'));
+    expect(latest).toEqual(['c']);
+
+    const a = entry('a').marker.getElement();
+    expect(a.style.zIndex).toBe('2');
+    expect(a.textContent).toBe('5.1');
+    expect(a.firstElementChild!.className).toBe('eq-marker moderate');
+    expect((a.firstElementChild as HTMLElement).style.width).toBe('28px');
+    expect(entry('a').marker.getLngLat()).toEqual([19.9, 40]);
+    expect(popupOfA.content.textContent).toContain('M5.1');
+    // Same popup, content set once: setting it again moves the focus into an open popup.
+    expect(maplibreMock.Popup).toHaveBeenCalledTimes(3);
+    expect(popupOfA.setDOMContent).toHaveBeenCalledTimes(1);
   });
 
   it('ignores a new array with the same earthquakes, as the card passes on every hass push', async () => {
@@ -377,7 +423,7 @@ describe('EarthquakeListMap', () => {
     await waitForMap(el);
 
     const popupCall = maplibreMock.Popup.mock.results.at(-1);
-    const html = popupCall?.value.html as string;
+    const html = popupCall?.value.content.innerHTML as string;
     expect(html).toContain('Offshore');
     expect(html).toContain('Felt by 312');
     expect(html).toContain('href="https://example.com/article"');
@@ -396,7 +442,7 @@ describe('EarthquakeListMap', () => {
     await waitForMap(el);
 
     const popupCall = maplibreMock.Popup.mock.results.at(-1);
-    const html = popupCall?.value.html as string;
+    const html = popupCall?.value.content.innerHTML as string;
     expect(html).not.toContain('javascript:');
     expect(html).not.toContain('<a ');
   });
