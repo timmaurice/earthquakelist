@@ -86,30 +86,14 @@ export interface EarthquakeListItem {
   local_timezone_short?: string;
 }
 
+// What the card reads. The sensor also has the latest quake's fields at the top level, for
+// templates and automations.
 export interface EarthquakeSensorAttributes {
   friendly_name?: string;
-  place?: string;
-  location?: string;
-  time?: string;
-  depth_km?: number;
-  distance_km?: number;
-  direction?: string;
-  latitude?: number;
-  longitude?: number;
-  alert_level?: string;
-  alert_tsunami?: boolean;
-  mmi?: number;
-  felt?: number;
-  significance?: number;
-  usgs_code?: string;
-  news_link?: string;
-  news_title?: string;
-  offshore?: boolean;
-  local_timezone?: string;
-  local_timezone_short?: string;
   monitored_place?: string;
   min_magnitude?: number;
   max_distance?: number;
+  stale?: boolean;
   earthquakes?: EarthquakeListItem[];
   [key: string]: unknown;
 }

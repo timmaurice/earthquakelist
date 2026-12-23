@@ -84,7 +84,15 @@ function displaySchema(hass: HomeAssistant, showMap: boolean, showList: boolean)
         ]
       : []),
     { name: 'show_list', selector: { boolean: {} } },
-    ...(showList ? [{ name: 'max_list_items', selector: { number: { min: 1, max: 20, step: 1, mode: 'box' } } }] : []),
+    // One less than the sensor sends: the latest earthquake is shown above the list, not in it.
+    ...(showList
+      ? [
+          {
+            name: 'max_list_items',
+            selector: { number: { min: 1, max: MAX_MAP_MARKERS_LIMIT - 1, step: 1, mode: 'box' } },
+          },
+        ]
+      : []),
   ];
 }
 

@@ -104,15 +104,21 @@ describe('EarthquakeListCard', () => {
           attributes: {
             friendly_name: 'Corfu Latest Earthquake',
             monitored_place: 'Corfu',
-            place: 'Corfu',
-            location: '11 km SE of Himarë, Albania',
-            time: '2026-06-12T04:42:08+00:00',
-            distance_km: 45,
-            direction: 'N',
-            depth_km: 10,
-            latitude: 40.022,
-            longitude: 19.8391,
-            alert_tsunami: false,
+            earthquakes: [
+              {
+                id: '1',
+                magnitude: 4.0,
+                place: 'Corfu',
+                location: '11 km SE of Himarë, Albania',
+                time: '2026-06-12T04:42:08+00:00',
+                distance_km: 45,
+                direction: 'N',
+                depth_km: 10,
+                latitude: 40.022,
+                longitude: 19.8391,
+                alert_tsunami: false,
+              },
+            ],
           },
         },
       },
@@ -149,7 +155,7 @@ describe('EarthquakeListCard', () => {
 
       const name = await renderName(
         { entities: { [entityId]: { entity_id: entityId, device_id: 'dev1' } }, formatEntityName },
-        { monitored_place: 'Corfu', place: 'Corfu' },
+        { monitored_place: 'Corfu' },
       );
 
       expect(name).toBe('Kerkyra');
@@ -203,7 +209,7 @@ describe('EarthquakeListCard', () => {
           state: '4.0',
           last_changed: '',
           last_updated: '',
-          attributes: { monitored_place: 'Corfu', place: 'Corfu' },
+          attributes: { monitored_place: 'Corfu', earthquakes: [{ magnitude: 4.0, place: 'Corfu' }] },
         },
       },
     });
@@ -273,9 +279,7 @@ describe('EarthquakeListCard', () => {
           last_updated: '',
           attributes: {
             monitored_place: 'Japan',
-            place: 'Sendai',
-            alert_tsunami: true,
-            alert_level: 'red',
+            earthquakes: [{ magnitude: 7.1, place: 'Sendai', alert_tsunami: true, alert_level: 'red' }],
           },
         },
       },
@@ -308,7 +312,10 @@ describe('EarthquakeListCard', () => {
           state: '5.6',
           last_changed: '',
           last_updated: '',
-          attributes: { monitored_place: 'Japan', place: 'Sendai', alert_tsunami: false, alert_level: 'green' },
+          attributes: {
+            monitored_place: 'Japan',
+            earthquakes: [{ magnitude: 5.6, place: 'Sendai', alert_tsunami: false, alert_level: 'green' }],
+          },
         },
       },
     });
@@ -316,6 +323,7 @@ describe('EarthquakeListCard', () => {
     document.body.appendChild(card);
     await card.updateComplete;
 
+    expect(card.shadowRoot?.querySelector('.magnitude-badge')).not.toBeNull();
     expect(card.shadowRoot?.querySelector('.alert-badge')).toBeNull();
     expect(card.shadowRoot?.textContent).not.toContain('Tsunami');
   });
@@ -330,7 +338,10 @@ describe('EarthquakeListCard', () => {
           state: '6.8',
           last_changed: '',
           last_updated: '',
-          attributes: { monitored_place: 'Japan', place: 'Sendai', alert_tsunami: false, alert_level: 'orange' },
+          attributes: {
+            monitored_place: 'Japan',
+            earthquakes: [{ magnitude: 6.8, place: 'Sendai', alert_tsunami: false, alert_level: 'orange' }],
+          },
         },
       },
     });
@@ -684,7 +695,10 @@ describe('EarthquakeListCard', () => {
           state: '6.1',
           last_changed: '',
           last_updated: '',
-          attributes: { monitored_place: 'Japan', place: 'Naha', time: '2026-07-02T00:00:00+00:00' },
+          attributes: {
+            monitored_place: 'Japan',
+            earthquakes: [{ magnitude: 6.1, place: 'Naha', time: '2026-07-02T00:00:00+00:00' }],
+          },
         },
       },
     });

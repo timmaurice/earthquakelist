@@ -48,6 +48,19 @@ describe('EarthquakeListCardEditor', () => {
     expect(computeLabel({ name: 'max_list_items' })).toBe('Max. list items');
   });
 
+  it('offers no more list items than the sensor sends besides the latest earthquake', async () => {
+    const editor = new EarthquakeListCardEditor();
+    editor.hass = makeHass();
+    editor.setConfig({ type: 'custom:earthquakelist-card', places: [] });
+    document.body.appendChild(editor);
+    await editor.updateComplete;
+
+    const form = editor.shadowRoot!.querySelector('ha-form') as unknown as {
+      schema: { name: string; selector: { number?: { max: number } } }[];
+    };
+    expect(form.schema.find(({ name }) => name === 'max_list_items')?.selector.number?.max).toBe(9);
+  });
+
   it('strips values that only repeat a default before saving', () => {
     const editor = new EarthquakeListCardEditor();
     editor.hass = makeHass();
