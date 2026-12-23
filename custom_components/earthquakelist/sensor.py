@@ -154,34 +154,13 @@ class EarthquakeListSensor(CoordinatorEntity[EarthquakeListCoordinator], SensorE
             ),
             "stale": None if self.coordinator.last_update_success else True,
         }
+        attrs = {k: v for k, v in filter_attrs.items() if v is not None}
         if not earthquakes:
-            return {k: v for k, v in filter_attrs.items() if v is not None}
+            return attrs
 
-        earthquake = earthquakes[0]
-        attrs = {
-            "place": earthquake.place_name,
-            "location": earthquake.location_text,
-            "time": earthquake.time.isoformat() if earthquake.time else None,
-            "depth_km": earthquake.depth_km,
-            "distance_km": earthquake.distance_km,
-            "direction": earthquake.direction,
-            "latitude": earthquake.location_lat,
-            "longitude": earthquake.location_lng,
-            "alert_level": earthquake.alert_level,
-            "alert_tsunami": earthquake.alert_tsunami,
-            "mmi": earthquake.mmi,
-            "felt": earthquake.felt,
-            "significance": earthquake.significance,
-            "usgs_code": earthquake.usgs_code,
-            "news_link": earthquake.news_link,
-            "news_title": earthquake.news_title,
-            "offshore": earthquake.offshore,
-            "local_timezone": earthquake.local_timezone,
-            "local_timezone_short": earthquake.local_timezone_short,
-            **filter_attrs,
-            "earthquakes": [_earthquake_to_dict(eq) for eq in earthquakes],
-        }
-        return {key: value for key, value in attrs.items() if value is not None}
+        history = [_earthquake_to_dict(eq) for eq in earthquakes]
+        latest = {k: v for k, v in history[0].items() if k not in ("id", "magnitude")}
+        return {**latest, **attrs, "earthquakes": history}
 
     @property
     def device_info(self):

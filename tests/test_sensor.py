@@ -39,7 +39,6 @@ def test_earthquake_to_dict_includes_all_parsed_fields() -> None:
         distance_km=45,
         direction="N",
         place_name="Corfu",
-        place_url="greece/ionian-islands/corfu/",
         alert_level="orange",
         alert_tsunami=True,
         mmi=6.2,
@@ -225,6 +224,37 @@ def test_device_name_uses_display_name_only_when_stored(extra, expected) -> None
     )
     sensor = EarthquakeListSensor(MagicMock(), entry, SENSOR_DESCRIPTION)
     assert sensor.device_info["name"] == expected
+
+
+def test_the_latest_quake_is_also_in_the_top_level_attributes() -> None:
+    """The README documents them, and automations and templates read them."""
+    from custom_components.earthquakelist.sensor import (
+        SENSOR_DESCRIPTION,
+        EarthquakeListSensor,
+    )
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"place": "Corfu", "min_magnitude": 3.0, "max_distance": 50},
+    )
+    coordinator = MagicMock(
+        data=[EarthquakeData(id="2", magnitude=5.6, depth_km=10), EarthquakeData(id="1")],
+        last_update_success=True,
+    )
+    attributes = EarthquakeListSensor(
+        coordinator, entry, SENSOR_DESCRIPTION
+    ).extra_state_attributes
+
+    assert [quake["id"] for quake in attributes.pop("earthquakes")] == ["2", "1"]
+    # Not `id` and `magnitude`: the state is the magnitude.
+    assert attributes == {
+        "depth_km": 10,
+        "alert_tsunami": False,
+        "offshore": False,
+        "monitored_place": "Corfu",
+        "min_magnitude": 3.0,
+        "max_distance": 50,
+    }
 
 
 def test_earthquake_list_is_not_recorded() -> None:
