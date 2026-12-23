@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -21,7 +22,13 @@ def _entry() -> SimpleNamespace:
         title="Corfu Earthquakes",
         unique_id="place_2042",
         version=1,
-        data={"geo_type": "place", "geo_id": "2042", "place": "Corfu"},
+        data={
+            "geo_type": "place",
+            "geo_id": "2042",
+            "place": "Corfu",
+            "display_name": "Corfu (Ionian Islands, Greece)",
+            "country_code": "GR",
+        },
         options={"min_magnitude": 3.0, "max_distance": 50},
     )
 
@@ -34,6 +41,16 @@ async def test_diagnostics_include_the_entry_and_the_coordinator_data() -> None:
         magnitude=5.6,
         time=datetime(2026, 6, 12, 4, 42, 8, tzinfo=UTC),
         place_name="Corfu",
+        location_text="11 km SE of Himarë, Albania",
+        location_lat=40.022,
+        location_lng=19.8391,
+        distance_km=45,
+        direction="N",
+        usgs_code="us7000sseh",
+        news_link="https://example.com/m5-6-earthquake-corfu",
+        news_title="M5.6 earthquake 45 km from Corfu",
+        local_timezone="Europe/Athens",
+        local_timezone_short="Athens",
     )
     coordinator = SimpleNamespace(
         data=[earthquake],
@@ -45,8 +62,7 @@ async def test_diagnostics_include_the_entry_and_the_coordinator_data() -> None:
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
-    assert result["entry"]["unique_id"] == "place_2042"
-    assert result["entry"]["data"]["geo_id"] == "2042"
+    assert result["entry"]["data"]["geo_type"] == "place"
     assert result["entry"]["options"]["min_magnitude"] == 3.0
     assert result["coordinator"]["last_update_success"] is True
     assert result["coordinator"]["earthquake_count"] == 1
@@ -55,6 +71,12 @@ async def test_diagnostics_include_the_entry_and_the_coordinator_data() -> None:
     assert (
         result["coordinator"]["earthquakes"][0]["time"] == "2026-06-12T04:42:08+00:00"
     )
+    # The user's home town, in most cases: nothing may name it or point at it.
+    text = json.dumps(result, ensure_ascii=False)
+    for secret in ("Corfu", "Greece", "GR", "2042", "Himar", "Athens"):
+        assert secret not in text
+    for secret in ("40.022", "19.8391", "us7000sseh", "distance_km\": 45", "\"N\""):
+        assert secret not in text
 
 
 async def test_diagnostics_without_a_loaded_coordinator() -> None:
@@ -70,4 +92,4 @@ async def test_diagnostics_without_a_loaded_coordinator() -> None:
     result = await async_get_config_entry_diagnostics(hass, entry)
 
     assert result["coordinator"] is None
-    assert result["entry"]["title"] == "Corfu Earthquakes"
+    assert "Corfu" not in json.dumps(result)
