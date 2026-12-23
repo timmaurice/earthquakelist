@@ -132,7 +132,7 @@ places:
 | `map_theme_mode`  | `string`   | `auto`  | Whether the map uses its light or dark style. `auto` follows your Home Assistant theme; `light` and `dark` pin it regardless, for dashboards that stay on one look.                                                                                                                  |
 | `map_lock`        | `boolean`  | `false` | Start with map interaction locked, so dragging across the map scrolls the dashboard instead of panning it — useful on touch screens. The lock button on the map switches this for the current view; markers stay clickable either way.                                               |
 | `show_list`       | `boolean`  | `true`  | Show the previous-earthquakes list below the map.                                                                                                                                                                                                                                    |
-| `max_list_items`  | `number`   | `5`     | Max. number of entries shown in the previous earthquakes list.                                                                                                                                                                                                                       |
+| `max_list_items`  | `number`   | `5`     | Max. number of entries shown in the previous earthquakes list, up to `9`.                                                                                                                                                                                                            |
 
 ### Map tile privacy
 
@@ -191,7 +191,7 @@ All data is provided by the public API behind [earthquakelist.org](https://earth
     ```
 
 4.  **Build the frontend card:**
-    This command compiles `frontend/src/earthquakelist-card.ts` into `custom_components/earthquakelist/earthquakelist-card.js`.
+    This command compiles `frontend/src/earthquakelist-card.ts` into `custom_components/earthquakelist/earthquakelist-card.js`, and MapLibre GL into `earthquakelist-maplibre.js` next to it, which the card loads when it shows a map. Commit both.
 
     ```bash
     npm run build

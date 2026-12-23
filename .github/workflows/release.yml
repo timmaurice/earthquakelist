@@ -19,6 +19,7 @@ env:
   ZIP_REQUIRED: |
     __init__.py
     earthquakelist-card.js
+    earthquakelist-maplibre.js
 
 # --- End of the per-repo parameters. Everything below is fleet-wide. ---------
 

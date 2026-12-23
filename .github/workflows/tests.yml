@@ -117,8 +117,8 @@ jobs:
 
       - name: Check the committed bundle matches the source
         run: |
-          if ! git diff --exit-code -- custom_components/earthquakelist/earthquakelist-card.js; then
-            echo "::error::custom_components/earthquakelist/earthquakelist-card.js is stale. Run npm run build and commit the result."
+          if ! git diff --exit-code -- 'custom_components/earthquakelist/*.js'; then
+            echo "::error::A bundle in custom_components/earthquakelist/ is stale. Run npm run build and commit the result."
             exit 1
           fi
 

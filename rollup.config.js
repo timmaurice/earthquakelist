@@ -35,15 +35,15 @@ function logCardInfo() {
 }
 
 // maplibre-gl v6 ships its Web Worker as its own ES module, `dist/maplibre-gl-worker.mjs`,
-// which in turn imports `dist/maplibre-gl-shared.mjs` by relative path. A HACS card is a
-// single file, so neither of those exists at the card's URL. MapLibre then derives the worker
+// which in turn imports `dist/maplibre-gl-shared.mjs` by relative path. The integration serves
+// two files only, and neither of those is one of them. MapLibre then derives the worker
 // URL from `import.meta.url`, the request 404s, and the map fails without saying so: no
 // sources, no layers, `isStyleLoaded()` stuck at false, not one tile request, not one error.
 // Raster styles still drew, because images are decoded on the main thread — which is what made
 // this look like a broken vector style rather than a missing worker.
 //
 // So the worker entry is bundled here, at build time, together with the shared half it imports,
-// into one self-contained ES module, and handed to the card as a string; the card turns it into
+// into one self-contained ES module, and handed to maplibre.ts as a string, which turns it into
 // a blob worker at runtime. The shared half cannot be borrowed from the main thread's copy — a
 // worker is a separate JavaScript realm — so it really is present twice in the output, and that
 // is what the ~500 KB growth of the bundle is.
@@ -85,14 +85,33 @@ function maplibreWorkerInlinePlugin() {
   };
 }
 
-export default {
-  input: 'frontend/src/earthquakelist-card.ts',
+// MapLibre is most of the code, and Home Assistant loads the card on every page, so MapLibre is
+// a second file that the card imports when it draws a map. __init__.py serves both.
+//
+// Two builds instead of code splitting, and a fixed name instead of a hashed one, because of
+// pages that stay open during an update: they still run the old card and then ask for a file
+// that is already the new one. A hashed name would be a 404, and a split chunk could import code
+// from the card that belongs to another version. The version in the URL is for the browser cache,
+// which keeps these files for a month.
+const MAPLIBRE_FILE = 'earthquakelist-maplibre.js';
+
+function externalMapLibrePlugin() {
+  return {
+    name: 'external-maplibre',
+    resolveDynamicImport(specifier) {
+      return specifier === '../maplibre' ? { id: `./${MAPLIBRE_FILE}?v=${pkg.version}`, external: 'relative' } : null;
+    },
+  };
+}
+
+const build = (input, file, { banner, plugins }) => ({
+  input,
   context: 'window', // Fix for "this" being undefined in some modules
   output: {
-    file: pkg.main,
+    file,
     format: 'es',
     sourcemap: dev, // Keep sourcemaps for debugging in dev mode
-    banner: logCardInfo(),
+    banner,
     inlineDynamicImports: true,
   },
   onwarn: (warning, warn) => {
@@ -102,7 +121,7 @@ export default {
     warn(warning);
   },
   plugins: [
-    maplibreWorkerInlinePlugin(),
+    ...plugins,
     nodeResolve({
       browser: true,
       dedupe: ['lit'],
@@ -130,4 +149,14 @@ export default {
     // main-thread code only. That would desync the two sides and break tile loading silently.
     !dev && terser(),
   ],
-};
+});
+
+export default [
+  build('frontend/src/earthquakelist-card.ts', pkg.main, {
+    banner: logCardInfo(),
+    plugins: [externalMapLibrePlugin()],
+  }),
+  build('frontend/src/maplibre.ts', `custom_components/earthquakelist/${MAPLIBRE_FILE}`, {
+    plugins: [maplibreWorkerInlinePlugin()],
+  }),
+];

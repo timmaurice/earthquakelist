@@ -5,6 +5,10 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
+
+from custom_components.earthquakelist import CARD_URL_BASE, async_setup
 
 ROOT = Path(__file__).resolve().parent.parent
 INTEGRATION = ROOT / "custom_components" / "earthquakelist"
@@ -32,3 +36,33 @@ def test_hacs_declares_the_core_ci_tests_against():
 
     assert ci_minimum, "tests.yml no longer sets MINIMUM_CORE"
     assert hacs.get("homeassistant") == ci_minimum.group(1)
+
+
+async def test_every_bundle_is_served_and_in_the_release_zip():
+    """The card imports MapLibre from a second file next to it.
+
+    A bundle that is not registered as a static path is a 404, and an empty map.
+    """
+    bundles = {path.name for path in INTEGRATION.glob("*.js")}
+    hass = MagicMock()
+    hass.http.async_register_static_paths = AsyncMock()
+    integration = SimpleNamespace(version="1.0.0")
+    with patch(
+        "homeassistant.loader.async_get_integration", AsyncMock(return_value=integration)
+    ):
+        assert await async_setup(hass, {})
+
+    served = hass.http.async_register_static_paths.call_args.args[0]
+    assert {config.url_path for config in served} == {
+        f"{CARD_URL_BASE}/{name}" for name in bundles
+    }
+    assert all(config.cache_headers for config in served)
+
+    release = (ROOT / ".github" / "workflows" / "release.yml").read_text()
+    required = release.split("ZIP_REQUIRED: |")[1].split("\n\n")[0].split()
+    assert bundles <= set(required)
+
+    # The browser keeps both files for a month, so the import carries the version too.
+    version = json.loads((ROOT / "package.json").read_text())["version"]
+    card = (INTEGRATION / "earthquakelist-card.js").read_text()
+    assert f'import("./earthquakelist-maplibre.js?v={version}")' in card

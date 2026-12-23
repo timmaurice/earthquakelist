@@ -12,7 +12,6 @@ from homeassistant.helpers import selector
 
 from .api import EarthquakeListAPI
 from .const import (
-    CONF_COUNTRY_CODE,
     CONF_DISPLAY_NAME,
     CONF_GEO_ID,
     CONF_GEO_TYPE,
@@ -116,7 +115,6 @@ class EarthquakeListConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_GEO_ID: result.geo_id,
                         CONF_PLACE: result.name,
                         CONF_DISPLAY_NAME: result.display_name,
-                        CONF_COUNTRY_CODE: result.country_code or "",
                         CONF_MIN_MAGNITUDE: user_input[CONF_MIN_MAGNITUDE],
                         CONF_MAX_DISTANCE: round(user_input[CONF_MAX_DISTANCE]),
                     },

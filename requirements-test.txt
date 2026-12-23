@@ -1,6 +1,9 @@
 # Home Assistant's own test package: core publishes it with every release and pins
 # that release, so the tests follow the newest core.
 pytest-homeassistant
+# Core's own pins for everything else. The package metadata leaves indirect ones such as
+# habluetooth open, and their newest release can be too new for the current core.
+-c https://raw.githubusercontent.com/home-assistant/core/master/homeassistant/package_constraints.txt
 pytest
 pytest-asyncio
 pytest-socket

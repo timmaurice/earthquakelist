@@ -107,42 +107,7 @@ export class EarthquakeListCard extends LitElement implements LovelaceCard {
   }
 
   private _earthquakesFor(entityId: string): EarthquakeListItem[] {
-    const stateObj = this.hass.states[entityId];
-    if (!stateObj) return [];
-
-    const attrs = stateObj.attributes;
-    if (attrs.earthquakes?.length) {
-      return attrs.earthquakes;
-    }
-
-    const magnitude =
-      stateObj.state !== 'unknown' && stateObj.state !== 'unavailable' ? parseFloat(stateObj.state) : undefined;
-    if (magnitude === undefined || Number.isNaN(magnitude)) return [];
-
-    return [
-      {
-        magnitude,
-        place: attrs.place,
-        location: attrs.location,
-        time: attrs.time,
-        latitude: attrs.latitude,
-        longitude: attrs.longitude,
-        depth_km: attrs.depth_km,
-        distance_km: attrs.distance_km,
-        direction: attrs.direction,
-        alert_tsunami: attrs.alert_tsunami,
-        alert_level: attrs.alert_level,
-        mmi: attrs.mmi,
-        felt: attrs.felt,
-        significance: attrs.significance,
-        usgs_code: attrs.usgs_code,
-        news_link: attrs.news_link,
-        news_title: attrs.news_title,
-        offshore: attrs.offshore,
-        local_timezone: attrs.local_timezone,
-        local_timezone_short: attrs.local_timezone_short,
-      },
-    ];
+    return this.hass.states[entityId]?.attributes.earthquakes ?? [];
   }
 
   protected render(): TemplateResult {

@@ -36,10 +36,15 @@ const { maplibreMock, mapConstructor, setWorkerUrl } = vi.hoisted(() => {
       Map: mapConstructor,
       Marker: vi.fn().mockImplementation(function (options: { element?: HTMLElement }) {
         const element = options?.element ?? document.createElement('div');
+        let popup: unknown;
         const marker = {
           setLngLat: vi.fn(() => marker),
           getLngLat: vi.fn(() => undefined),
-          setPopup: vi.fn(() => marker),
+          setPopup: vi.fn((p: unknown) => {
+            popup = p;
+            return marker;
+          }),
+          getPopup: vi.fn(() => popup),
           addTo: vi.fn(() => marker),
           remove: vi.fn(() => marker),
           getElement: vi.fn(() => element),
@@ -47,7 +52,7 @@ const { maplibreMock, mapConstructor, setWorkerUrl } = vi.hoisted(() => {
         return marker;
       }),
       Popup: vi.fn().mockImplementation(function () {
-        const popup = { setHTML: vi.fn(() => popup) };
+        const popup = { setDOMContent: vi.fn(() => popup), setOffset: vi.fn(() => popup) };
         return popup;
       }),
       NavigationControl: vi.fn().mockImplementation(function () {

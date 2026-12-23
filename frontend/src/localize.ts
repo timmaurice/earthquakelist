@@ -44,8 +44,7 @@ export function localize(
   placeholders: Record<string, string | number> = {},
 ): string {
   const lang = hass?.language || 'en';
-  const translationKey = key.replace('component.earthquakelist-card.', '');
-  const keyParts = translationKey.split('.');
+  const keyParts = key.split('.');
 
   // Exact match first, then the base language (so e.g. `es-419` still resolves via `es`,
   // and a regional variant we don't ship falls back to its language), then English.

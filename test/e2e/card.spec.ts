@@ -98,6 +98,28 @@ test.describe('The card on a real dashboard', () => {
     });
   });
 
+  test('loads MapLibre only once a map is shown', async ({ page, consoleErrors }) => {
+    // Home Assistant loads the card on every page; MapLibre is over 90 % of the bundled code.
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('earthquakelist-maplibre.js')) requests.push(request.url());
+    });
+
+    await page.goto(`/${urlPath}/1`);
+    await page.waitForFunction(() => customElements.get('earthquakelist-map') !== undefined, undefined, {
+      timeout: 60_000,
+    });
+    await expect(page.locator('hui-markdown-card')).toBeVisible();
+    expect(requests).toEqual([]);
+
+    await page.getByRole('tab', { name: 'Quakes' }).click();
+    await expect(page.locator('earthquakelist-map .eq-marker')).toHaveText('5.6', { timeout: 60_000 });
+    await expect(page.locator('earthquakelist-map canvas.maplibregl-canvas')).toBeVisible();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatch(/\/earthquakelist_frontend\/earthquakelist-maplibre\.js\?v=/);
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('names an entity that does not exist instead of reporting no data', async ({ page }) => {
     // The three ways a place can render nothing - entity gone, sensor unavailable,
     // nothing matched - used to be one and the same message, so a typo in the

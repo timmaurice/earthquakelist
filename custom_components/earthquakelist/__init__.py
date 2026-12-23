@@ -18,6 +18,8 @@ _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CARD_FILENAME = "earthquakelist-card.js"
+# The card imports this one from the same folder, and only when it draws a map.
+MAPLIBRE_FILENAME = "earthquakelist-maplibre.js"
 CARD_URL_BASE = "/earthquakelist_frontend"
 
 
@@ -70,10 +72,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(
-                url_path=f"{CARD_URL_BASE}/{CARD_FILENAME}",
-                path=hass.config.path(f"custom_components/{DOMAIN}/{CARD_FILENAME}"),
+                url_path=f"{CARD_URL_BASE}/{filename}",
+                path=hass.config.path(f"custom_components/{DOMAIN}/{filename}"),
                 cache_headers=True,
             )
+            for filename in (CARD_FILENAME, MAPLIBRE_FILENAME)
         ]
     )
     new_url = f"{CARD_URL_BASE}/{CARD_FILENAME}?v={version}"

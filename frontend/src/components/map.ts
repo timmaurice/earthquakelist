@@ -13,7 +13,6 @@ import mapStyles from '../styles/map-styles.scss';
 import { EarthquakeListItem, HomeAssistant, MapThemeMode, MapTileSource } from '../types';
 import { fitLongitudes, isSafeUrl, magnitudeSeverity } from '../utils';
 import { localize } from '../localize';
-import { installMapLibreWorker } from '../maplibre-worker';
 
 type StyleWithUrls = {
   glyphs?: unknown;
@@ -39,11 +38,13 @@ const CORE_TILES_COMPONENT = 'map_tiles';
 const CORE_TILES_LIGHT_STYLE = '/static/map/light.json';
 const CORE_TILES_DARK_STYLE = '/static/map/dark.json';
 // Everything the style then pulls — TileJSON, vector tiles, glyphs, sprites — lives under this
-// prefix, and every one of them is refused with 401 unless the request carries a token.
+// prefix, and every one of them is refused with 403 unless the request carries a token.
 const CORE_TILES_API_PREFIX = '/api/map_tiles/';
 // Tokens rotate every 30 minutes, with the previous one staying valid. Renewing well inside
 // that window means a tile request is never made with an expired token.
 const CORE_TILES_TOKEN_REFRESH_MS = 10 * 60 * 1000;
+// Every `hass` change retries a failed init, and there can be several a second.
+const INIT_RETRY_DELAY_MS = 30 * 1000;
 
 // Recenter (re-enables auto-zoom after a manual pan) and the interaction lock, kept in one
 // control group so they don't stack separate margins and rounded shells on a short map.
@@ -117,8 +118,8 @@ export class EarthquakeListMap extends LitElement {
 
   @state() private _isLocked = false;
   private _map: MapLibreMap | undefined = undefined;
-  private _quakeMarkers: Map<string, Marker> = new Map();
-  private _maplibregl: typeof import('maplibre-gl') | undefined;
+  private _quakeMarkers: Map<string, { marker: Marker; popupContent: HTMLElement }> = new Map();
+  private _maplibregl: typeof import('../maplibre') | undefined;
   private _resizeObserver: ResizeObserver | null = null;
   private _isInitializingMap = false;
   // The light/dark choice the live map was built with, so a later theme change can be spotted.
@@ -214,8 +215,10 @@ export class EarthquakeListMap extends LitElement {
       this._coreTilesToken = response.token;
       return response.token;
     } catch (err) {
-      this._coreTilesToken = null;
-      this._warnCoreTilesFallback('Could not get a map_tiles token', err);
+      // A failed renewal keeps the old token: it stays valid long enough for the next try.
+      if (this._coreTilesToken === null) {
+        this._warnCoreTilesFallback('Could not get a map_tiles token', err);
+      }
       return null;
     }
   }
@@ -266,7 +269,7 @@ export class EarthquakeListMap extends LitElement {
   };
 
   // Not just the tiles: the style's TileJSON, glyphs and sprites are all served from the same
-  // proxy and all 401 without a token. The path is what identifies them, not a prefix of the
+  // proxy and all 403 without a token. The path is what identifies them, not a prefix of the
   // string — a third-party URL that merely mentions the proxy in its query must not be handed
   // this instance's token.
   private _isCoreTilesUrl(url: string): boolean {
@@ -352,19 +355,8 @@ export class EarthquakeListMap extends LitElement {
   }
 
   private async _getMapLibre() {
-    if (!this._maplibregl) {
-      // maplibre-gl v6 loads its Web Worker from a file next to maplibre-gl.mjs — in v5 the
-      // worker was a string inside the main bundle. A HACS card is a single file, so that
-      // request 404s, and MapLibre then cannot parse vector tiles and gives no sign of it: the
-      // style comes back with no sources and no layers, isStyleLoaded() stays false, no tile
-      // request is made and nothing throws. `installMapLibreWorker` supplies the worker from a
-      // blob built out of the bundled source; it must run before the first
-      // `new maplibregl.Map(...)`.
-      const maplibregl = await import('maplibre-gl');
-      installMapLibreWorker(maplibregl);
-      this._maplibregl = maplibregl;
-    }
-    return this._maplibregl!;
+    // About 90 % of the code, so it is a file of its own that only a visible map loads.
+    return (this._maplibregl ??= await import('../maplibre'));
   }
 
   private _markerKey(eq: EarthquakeListItem): string {
@@ -620,6 +612,7 @@ export class EarthquakeListMap extends LitElement {
       this._updateRecenterButtonState();
     } catch (err) {
       console.error('[EarthquakeList Map] Failed to initialize map:', err);
+      await new Promise((resolve) => window.setTimeout(resolve, INIT_RETRY_DELAY_MS));
     } finally {
       this._isInitializingMap = false;
     }
@@ -650,30 +643,44 @@ export class EarthquakeListMap extends LitElement {
       // Rank newer quakes above older ones so the latest marker's pulse never paints under another.
       const zIndex = this.earthquakes.length - index + (isLatest ? 1000 : 0);
 
-      if (!this._quakeMarkers.has(key)) {
+      let entry = this._quakeMarkers.get(key);
+      if (!entry) {
         const wrapper = document.createElement('div');
-        wrapper.className = `eq-marker-wrapper${isLatest ? ' latest' : ''}`;
-        wrapper.style.zIndex = String(zIndex);
-        wrapper.innerHTML = `<div class="eq-marker ${severity}" style="width:${size}px;height:${size}px;">${
-          eq.magnitude !== undefined ? eq.magnitude.toFixed(1) : ''
-        }</div>`;
+        wrapper.className = 'eq-marker-wrapper';
+        wrapper.appendChild(document.createElement('div'));
 
-        const darkMode = this._darkMode;
+        // Own content element instead of setHTML(): MapLibre moves the focus into an open popup
+        // every time its content is set, which scrolls the dashboard to the map.
+        const popupContent = document.createElement('div');
         const popup = new maplibregl.Popup({
-          offset: size / 2 + 4,
-          className: darkMode ? 'eq-popup-dark' : 'eq-popup-light',
-        }).setHTML(this._buildPopupHtml(eq));
+          className: this._darkMode ? 'eq-popup-dark' : 'eq-popup-light',
+        }).setDOMContent(popupContent);
 
         const marker = new maplibregl.Marker({ element: wrapper })
           .setLngLat([eq.longitude, eq.latitude])
           .setPopup(popup)
           .addTo(this._map!);
-        this._quakeMarkers.set(key, marker);
+        entry = { marker, popupContent };
+        this._quakeMarkers.set(key, entry);
       }
+
+      // Every time, not only for a new marker: a newer quake takes over as the latest one, and
+      // the API revises magnitudes and positions.
+      const { marker, popupContent } = entry;
+      const wrapper = marker.getElement();
+      wrapper.classList.toggle('latest', isLatest);
+      wrapper.style.zIndex = String(zIndex);
+      const badge = wrapper.firstElementChild as HTMLElement;
+      badge.className = `eq-marker ${severity}`;
+      badge.style.width = badge.style.height = `${size}px`;
+      badge.textContent = eq.magnitude?.toFixed(1) ?? '';
+      marker.setLngLat([eq.longitude, eq.latitude]);
+      popupContent.innerHTML = this._buildPopupHtml(eq);
+      marker.getPopup().setOffset(size / 2 + 4);
     });
 
     // Remove markers that are no longer in the list
-    this._quakeMarkers.forEach((marker, key) => {
+    this._quakeMarkers.forEach(({ marker }, key) => {
       if (!seenKeys.has(key)) {
         marker.remove();
         this._quakeMarkers.delete(key);

@@ -17,8 +17,8 @@ let workerObjectUrl: string | undefined;
 /**
  * Point MapLibre at the worker that is bundled into this file.
  *
- * maplibre-gl v6 loads its Web Worker from a sibling file next to `maplibre-gl.mjs`. A HACS
- * card is a single file, so that request 404s and MapLibre then fails silently: the style ends
+ * maplibre-gl v6 loads its Web Worker from a sibling file next to `maplibre-gl.mjs`. This
+ * bundle ships without one, so that request 404s and MapLibre then fails silently: the style ends
  * up with no sources and no layers, no tile request is made, and no error is raised. The worker
  * source is inlined at build time (see `maplibreWorkerInlinePlugin` in rollup.config.js) and served
  * from a blob URL instead.
