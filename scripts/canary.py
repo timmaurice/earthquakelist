@@ -2,7 +2,7 @@
 
     python scripts/canary.py
 
-The unit tests run on answers of api.earthquakelist.org as they were recorded
+The unit tests run on answers of earthquakelist.org/api/v1 as they were recorded
 (tests/fixtures), so they stay green when the API changes - and it is
 undocumented, reverse engineered from the site's own scripts. This is the check
 that does not: it sends the integration's own requests (a search for a place
@@ -10,7 +10,7 @@ and for a country, and the latest quakes of a place and of a country), reads
 the answers with the integration's own client and parser, and fails loudly
 when they find nothing. It also compares the fields of the live records with
 those of the fixtures, and checks the conventions the parser relies on (times
-as a unix timestamp, flags as the strings "0"/"1", `false` for "none"), so a
+in ISO 8601, a known arrow for the direction, the wording of the facts), so a
 change that the parser happens to survive still shows up.
 
 Exit status: 0 all fine, 1 the API changed (or a parser found nothing), 2 the
@@ -28,6 +28,7 @@ from typing import Any
 
 from live_api import (
     FIXTURES,
+    LISTS,
     QUERIES,
     FetchError,
     FormatError,
@@ -38,9 +39,16 @@ from live_api import (
 )
 
 from custom_components.earthquakelist.api import EarthquakeListApiError
+from custom_components.earthquakelist.parser import (
+    DIRECTIONS,
+    FELT_FACT,
+    MMI_FACT,
+    parse_earthquake,
+)
 
 # Japan is the country that has a quake of at least M3 at any time of day.
 COUNTRY = ("country", "11")
+CORFU_ID = "2042"
 # How many quakes of it the canary reads, and the least it finds sensible.
 LIMIT = 10
 MINIMUM_QUAKES = 3
@@ -55,31 +63,25 @@ def fail(problem: str, failures: list[str]) -> None:
 def check_conventions(quakes: list[dict[str, Any]], failures: list[str]) -> None:
     """Check what the parser assumes about the raw values of the quakes."""
     for item in quakes:
-        eq = item.get("eq", {})
-        label = f"quake {eq.get('id')}"
-        if not str(eq.get("time", "")).isdigit():
-            fail(
-                f"{label}: `time` is {eq.get('time')!r}, not a unix timestamp", failures
-            )
-        for flag in ("alert_tsunami", "location_offshore"):
-            if str(eq.get(flag)) not in ("0", "1"):
-                fail(f'{label}: `{flag}` is {eq.get(flag)!r}, not "0"/"1"', failures)
-        level = eq.get("alert_level")
-        if level is not False and not isinstance(level, str):
-            fail(
-                f"{label}: `alert_level` is {level!r}, not false or a string", failures
-            )
-        if not isinstance(item.get("place"), dict):
-            fail(f"{label}: no `place` record", failures)
+        label = f"quake {item.get('id')}"
+        quake = parse_earthquake(item)
+        if quake is None or quake.time is None:
+            fail(f"{label}: `time` is {item.get('time')!r}, not ISO 8601", failures)
+        if item.get("distanceKm") is not None and item.get("arrow") not in DIRECTIONS:
+            fail(f"{label}: `arrow` is {item.get('arrow')!r}, not known", failures)
+        for fact in item.get("facts") or []:
+            if not (MMI_FACT.search(fact) or FELT_FACT.search(fact)):
+                # Can be a fact of a new kind, so it is only worth a look.
+                print(f"  note {label}: unknown fact {fact!r}")
 
 
 def check_fields(live: dict[str, dict[str, Any]], failures: list[str]) -> None:
     """Compare the fields of the live answers with those of the fixtures."""
-    for kind in ("search", "earthquakes"):
+    for kind in LISTS:
         recorded: set[str] = set()
         current: set[str] = set()
-        for name, params in QUERIES.items():
-            if params["action"] == kind:
+        for name, (path, _) in QUERIES.items():
+            if path == kind:
                 recorded |= keys(json.loads((FIXTURES / name).read_text("utf-8")))
                 current |= keys(live[name])
         gone = sorted(recorded - current)
@@ -93,19 +95,17 @@ def check_fields(live: dict[str, dict[str, Any]], failures: list[str]) -> None:
 async def check(session: Any, failures: list[str]) -> None:
     """Fetch the fixtures' queries live and check them, then the real client."""
     live: dict[str, dict[str, Any]] = {}
-    for name, params in QUERIES.items():
+    for name, (path, params) in QUERIES.items():
         try:
-            answer = await fetch(session, params)
+            answer = await fetch(session, path, params)
         except FormatError as err:
             fail(str(err), failures)
             continue
-        if not isinstance(answer, dict) or not answer.get("success"):
-            fail(
-                f"{name}: the API did not report success: {str(answer)[:80]}", failures
-            )
+        if not isinstance(answer, dict) or not answer.get(LISTS[path]):
+            fail(f"{name}: no `{LISTS[path]}`: {str(answer)[:80]}", failures)
             continue
         live[name] = answer
-        print(f"{name}: {len(answer.get('data') or [])} records")
+        print(f"{name}: {len(answer[LISTS[path]])} records")
     if len(live) < len(QUERIES):
         return
 
@@ -113,9 +113,9 @@ async def check(session: Any, failures: list[str]) -> None:
     check_conventions(
         [
             item
-            for name, params in QUERIES.items()
-            if params["action"] == "earthquakes"
-            for item in live[name]["data"]
+            for name, (path, _) in QUERIES.items()
+            if path == "quakes"
+            for item in live[name]["quakes"]
         ],
         failures,
     )
@@ -126,16 +126,19 @@ async def check(session: Any, failures: list[str]) -> None:
         places = await api.search_locations("Corfu")
         countries = await api.search_locations("Greece")
         quakes = await api.get_earthquakes(*COUNTRY, 3.0, 20000, limit=LIMIT)
+        strong = await api.get_earthquakes(*COUNTRY, 7.0, 20000, limit=LIMIT)
     except EarthquakeListApiError as err:
         fail(f"the integration's client cannot read the API: {err}", failures)
         return
 
     corfu = [p for p in places or [] if p.name == "Corfu" and p.geo_type == "place"]
     print(f"search: Corfu -> {len(corfu)} place(s), Greece -> {len(countries or [])}")
-    if not corfu or not corfu[0].geo_id:
-        fail("the search for Corfu finds no place with an id", failures)
+    if not corfu:
+        fail("the search for Corfu finds no place", failures)
+    elif (geo_id := await api.get_geo_id(corfu[0])) != CORFU_ID:
+        fail(f"the page of Corfu has the id {geo_id}, not {CORFU_ID}", failures)
     elif corfu[0].display_name == corfu[0].name:
-        fail("the place's `desc` no longer names its region and country", failures)
+        fail("the place's `in` no longer names its region and country", failures)
     if not any(c.geo_type == "country" and c.name == "Greece" for c in countries or []):
         fail("the search for Greece finds no country", failures)
 
@@ -145,6 +148,10 @@ async def check(session: Any, failures: list[str]) -> None:
             f"{len(quakes)} quakes for Japan, expected at least {MINIMUM_QUAKES}",
             failures,
         )
+    # Of Japan's last quakes from M7 up, some always have a tsunami flag.
+    for field in ("alert_tsunami", "alert_level", "usgs_code", "mmi", "felt"):
+        if not any(getattr(quake, field) for quake in strong):
+            fail(f"no quake of M7+ in Japan has `{field}`", failures)
     for quake in quakes:
         missing = [
             field

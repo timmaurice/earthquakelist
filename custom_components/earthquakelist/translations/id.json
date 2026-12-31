@@ -17,14 +17,15 @@
           "max_distance": "Jarak maksimum (km)"
         },
         "data_description": {
-          "max_distance": "Untuk wilayah atau negara, jarak diukur dari satu titik acuan di dalamnya, bukan dari seluruh area — gunakan nilai yang jauh lebih besar jika Anda memantau wilayah/negara yang luas dan hasilnya terlalu sedikit."
+          "max_distance": "Untuk wilayah atau negara, jarak diukur dari kota terdekat di dalamnya. Nilai di atas 300 km mencakup seluruh wilayah atau negara. Untuk sebuah tempat, di luar 300 km hanya gempa yang lebih kuat yang disertakan."
         }
       }
     },
     "error": {
       "cannot_connect": "Gagal terhubung ke earthquakelist.org. Silakan periksa koneksi internet Anda.",
       "no_results": "Tidak ada lokasi yang cocok. Coba kata kunci lain.",
-      "invalid_place": "Silakan pilih lokasi dari daftar."
+      "invalid_place": "Silakan pilih lokasi dari daftar.",
+      "no_own_page": "earthquakelist.org tidak memiliki halaman untuk tempat ini. Silakan cari tempat yang lebih besar di sekitarnya."
     },
     "abort": {
       "already_configured": "Lokasi ini sudah dikonfigurasi."
@@ -40,7 +41,7 @@
           "max_distance": "Jarak maksimum (km)"
         },
         "data_description": {
-          "max_distance": "Untuk wilayah atau negara, jarak diukur dari satu titik acuan di dalamnya, bukan dari seluruh area — gunakan nilai yang jauh lebih besar jika Anda memantau wilayah/negara yang luas dan hasilnya terlalu sedikit."
+          "max_distance": "Untuk wilayah atau negara, jarak diukur dari kota terdekat di dalamnya. Nilai di atas 300 km mencakup seluruh wilayah atau negara. Untuk sebuah tempat, di luar 300 km hanya gempa yang lebih kuat yang disertakan."
         }
       }
     }

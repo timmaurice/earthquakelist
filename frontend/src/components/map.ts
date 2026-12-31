@@ -372,22 +372,6 @@ export class EarthquakeListMap extends LitElement {
       .replace(/'/g, '&#39;');
   }
 
-  private _formatPopupTime(eq: EarthquakeListItem): string {
-    if (!eq.time) return '';
-    const date = new Date(eq.time);
-    if (eq.local_timezone) {
-      try {
-        const local = date.toLocaleString(this.hass?.language, { timeZone: eq.local_timezone });
-        return eq.local_timezone_short
-          ? localize(this.hass, 'card.local_time', { time: local, zone: this._escapeHtml(eq.local_timezone_short) })
-          : local;
-      } catch {
-        // invalid timezone name — fall through to the viewer's own timezone below
-      }
-    }
-    return date.toLocaleString(this.hass?.language);
-  }
-
   private _popupChip(icon: string, value: string, tooltip: string): string {
     return `<span class="popup-chip" title="${this._escapeHtml(tooltip)}"><ha-icon icon="${icon}"></ha-icon>${this._escapeHtml(value)}</span>`;
   }
@@ -395,7 +379,7 @@ export class EarthquakeListMap extends LitElement {
   // Blocks, not `<br>`-joined lines: a block-level element between two `<br>` renders an
   // extra blank line on each side, which left a large gap around the chip row.
   private _buildPopupHtml(eq: EarthquakeListItem): string {
-    const time = this._formatPopupTime(eq);
+    const time = eq.time ? new Date(eq.time).toLocaleString(this.hass?.language) : '';
     const place = this._escapeHtml(eq.place ?? eq.location ?? '');
     const blocks = [`<div class="popup-title"><strong>M${eq.magnitude?.toFixed(1) ?? '?'}</strong> ${place}</div>`];
     if (time) blocks.push(`<div class="popup-time">${this._escapeHtml(time)}</div>`);
@@ -410,9 +394,6 @@ export class EarthquakeListMap extends LitElement {
         this._popupChip('mdi:arrow-expand-down', `${Math.round(eq.depth_km)} km`, localize(this.hass, 'card.depth')),
       );
     }
-    if (eq.offshore) {
-      chips.push(this._popupChip('mdi:waves', '', localize(this.hass, 'card.offshore')));
-    }
     if (eq.felt !== undefined && eq.felt > 0) {
       chips.push(
         this._popupChip(
@@ -426,12 +407,9 @@ export class EarthquakeListMap extends LitElement {
 
     if (isSafeUrl(eq.news_link)) {
       const href = this._escapeHtml(eq.news_link);
-      // The headline goes in the tooltip, not the link text: in a popup this narrow a real
-      // headline wraps to three lines and dominates everything else.
-      const title = eq.news_title ? ` title="${this._escapeHtml(eq.news_title)}"` : '';
       const label = this._escapeHtml(localize(this.hass, 'card.read_more'));
       blocks.push(
-        `<a class="popup-news" href="${href}" target="_blank" rel="noopener noreferrer"${title}>` +
+        `<a class="popup-news" href="${href}" target="_blank" rel="noopener noreferrer">` +
           `<ha-icon icon="mdi:newspaper-variant-outline"></ha-icon>${label}</a>`,
       );
     }

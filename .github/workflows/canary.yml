@@ -1,6 +1,6 @@
 name: Canary
 
-# The unit tests run on answers of api.earthquakelist.org as they were recorded
+# The unit tests run on answers of earthquakelist.org/api/v1 as they were recorded
 # (tests/fixtures), so they stay green when the API changes - and it is an
 # undocumented one, reverse engineered from the site's own scripts. This job
 # sends the integration's own requests once a week, reads the answers with its

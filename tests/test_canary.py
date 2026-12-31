@@ -25,9 +25,9 @@ def quakes() -> list[dict]:
     """Return every recorded earthquake record."""
     return [
         item
-        for name, params in QUERIES.items()
-        if params["action"] == "earthquakes"
-        for item in load(name)["data"]
+        for name, (path, _) in QUERIES.items()
+        if path == "quakes"
+        for item in load(name)["quakes"]
     ]
 
 
@@ -56,30 +56,29 @@ def test_a_dropped_field_is_a_failure() -> None:
     """A field the fixtures have and the live answers lack is what it is for."""
     live = {name: load(name) for name in QUERIES}
     for item in (
-        live["earthquakes_japan.json"]["data"] + live["earthquakes_corfu.json"]["data"]
+        live["earthquakes_japan.json"]["quakes"]
+        + live["earthquakes_corfu.json"]["quakes"]
     ):
-        del item["eq"]["location_text"]
+        del item["magnitude"]
     failures: list[str] = []
 
     check_fields(live, failures)
 
     assert len(failures) == 1
-    assert "eq.location_text" in failures[0]
+    assert "magnitude" in failures[0]
 
 
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("time", "2026-06-12 04:42"),
-        ("alert_tsunami", True),
-        ("location_offshore", "yes"),
-        ("alert_level", None),
+        ("time", 1766000000),
+        ("arrow", "up"),
     ],
 )
 def test_a_changed_value_convention_is_a_failure(field: str, value: object) -> None:
-    """`time` as text, a real boolean for a "0"/"1" flag, `null` for `false`."""
+    """A unix timestamp for the time, a word for the arrow."""
     records = copy.deepcopy(quakes())
-    records[0]["eq"][field] = value
+    records[0][field] = value
     failures: list[str] = []
 
     check_conventions(records, failures)
@@ -89,7 +88,7 @@ def test_a_changed_value_convention_is_a_failure(field: str, value: object) -> N
 
 
 def test_keys_names_nested_fields() -> None:
-    """Fields of the records are listed with their parent, as `place.url`."""
-    found = keys({"data": [{"eq": {"id": "1"}, "place": {"url": "x"}}]})
+    """Fields of the records are listed with their parent, as `in.name`."""
+    found = keys({"quakes": [{"id": 1, "in": [{"name": "x"}]}], "recent": None})
 
-    assert found == {"eq", "eq.id", "place", "place.url"}
+    assert found == {"id", "in", "in.name"}

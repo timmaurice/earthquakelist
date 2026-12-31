@@ -437,15 +437,13 @@ describe('EarthquakeListMap', () => {
     }
   });
 
-  it('includes offshore, felt-report and news-link info in the popup HTML', async () => {
+  it('includes felt-report and news-link info in the popup HTML', async () => {
     const el = new EarthquakeListMap();
     el.hass = makeHass();
     el.earthquakes = [
       makeQuake({
-        offshore: true,
         felt: 312,
         news_link: 'https://example.com/article',
-        news_title: 'Strong quake felt across the region',
       }),
     ];
     document.body.appendChild(el);
@@ -453,11 +451,8 @@ describe('EarthquakeListMap', () => {
 
     const popupCall = maplibreMock.Popup.mock.results.at(-1);
     const html = popupCall?.value.content.innerHTML as string;
-    expect(html).toContain('Offshore');
     expect(html).toContain('Felt by 312');
     expect(html).toContain('href="https://example.com/article"');
-    // The headline is the tooltip, not the link text — it would wrap to several lines here.
-    expect(html).toContain('title="Strong quake felt across the region"');
     expect(html).toContain('>Read more<');
     // Blocks, not <br>-joined lines, so the chip row doesn't get blank lines around it.
     expect(html).not.toContain('<br>');
@@ -466,7 +461,7 @@ describe('EarthquakeListMap', () => {
   it('does not link an unsafe news_link scheme into the popup', async () => {
     const el = new EarthquakeListMap();
     el.hass = makeHass();
-    el.earthquakes = [makeQuake({ news_link: 'javascript:alert(1)', news_title: 'evil' })];
+    el.earthquakes = [makeQuake({ news_link: 'javascript:alert(1)' })];
     document.body.appendChild(el);
     await waitForMap(el);
 

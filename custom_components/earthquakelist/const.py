@@ -10,10 +10,9 @@ CONF_MIN_MAGNITUDE = "min_magnitude"
 CONF_MAX_DISTANCE = "max_distance"
 
 BASE_URL = "https://earthquakelist.org/"
-API_URL = "https://api.earthquakelist.org/"
+API_URL = f"{BASE_URL}api/v1/"
 DEFAULT_USER_AGENT = "HomeAssistant earthquakelist integration"
 
-DEFAULT_ORDER = "latest"
 DEFAULT_MIN_MAGNITUDE = 3.0
 DEFAULT_MAX_DISTANCE = 50
 DEFAULT_HISTORY_LIMIT = 10

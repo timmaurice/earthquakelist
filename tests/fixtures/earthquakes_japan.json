@@ -1,104 +1,129 @@
 {
-  "success": true,
-  "data": [
+  "quakes": [
     {
-      "eq": {
-        "id": "1358017",
-        "time": "1794582210",
-        "location_depth": "10",
-        "location_offshore": "0",
-        "location_text": "WESTERN HONSHU, JAPAN",
-        "location_nearest_timezone": "Asia/Tokyo",
-        "metric_magnitude": "3.5",
-        "metric_felt": "0",
-        "metric_mmi": "0",
-        "metric_sig": "0",
-        "alert_level": false,
-        "alert_tsunami": "0",
-        "usgs_code": false,
-        "location_lat": "35.2",
-        "location_lng": "132.6",
-        "news_link": false,
-        "news_title": false,
-        "time_utc": "Nov 13, 2026 15:03",
-        "time_nearest_timezone": "Nov 14, 2026 00:03",
-        "time_nearest_timezone_12hr": "Nov 14, 2026 12:03AM",
-        "local_timezone": "Asia/Tokyo",
-        "local_timezone_short": "Tokyo"
-      },
-      "dist": "52",
-      "dir": "SW",
-      "place": {
-        "place": "Matsue",
-        "url": "japan/shimane/matsue/",
-        "place_id": "7267"
-      }
+      "id": 3960829,
+      "magnitude": "4.2",
+      "color": "#daa70c",
+      "textColor": "#111827",
+      "latitude": 43.49,
+      "longitude": 147.7,
+      "time": "2026-12-31T15:46:11Z",
+      "localTime": "1 Jan 2027, 00:46",
+      "depth": "50 km deep",
+      "clock": "00:46",
+      "distanceKm": 275.4,
+      "depthKm": 50,
+      "arrow": "→",
+      "before": "275 km east of ",
+      "place": "Kushiro",
+      "placeUrl": "/japan/hokkaido/kushiro/",
+      "placeFlag": null,
+      "after": "",
+      "in": [
+        {
+          "name": "Hokkaido",
+          "url": "/japan/hokkaido/",
+          "flag": null
+        }
+      ],
+      "nearby": [],
+      "far": false,
+      "facts": [],
+      "path": null
     },
     {
-      "eq": {
-        "id": "1357861",
-        "time": "1794534750",
-        "location_depth": "10",
-        "location_offshore": "0",
-        "location_text": "KYUSHU, JAPAN",
-        "location_nearest_timezone": "Asia/Tokyo",
-        "metric_magnitude": "4.0",
-        "metric_felt": "0",
-        "metric_mmi": "0",
-        "metric_sig": "0",
-        "alert_level": false,
-        "alert_tsunami": "0",
-        "usgs_code": false,
-        "location_lat": "32.5",
-        "location_lng": "130.6",
-        "news_link": false,
-        "news_title": false,
-        "time_utc": "Nov 13, 2026 01:52",
-        "time_nearest_timezone": "Nov 13, 2026 10:52",
-        "time_nearest_timezone_12hr": "Nov 13, 2026 10:52AM",
-        "local_timezone": "Asia/Tokyo",
-        "local_timezone_short": "Tokyo"
-      },
-      "dist": "35",
-      "dir": "S",
-      "place": {
-        "place": "Kumamoto",
-        "url": "japan/kumamoto/kumamoto/",
-        "place_id": "5927"
-      }
+      "id": 3960451,
+      "magnitude": "3.9",
+      "color": "#daa70c",
+      "textColor": "#111827",
+      "latitude": 24.39,
+      "longitude": 121.83,
+      "time": "2026-12-30T21:41:19Z",
+      "localTime": "31 Dec, 05:41",
+      "depth": "11 km deep",
+      "clock": "05:41",
+      "distanceKm": 79.1,
+      "depthKm": 11,
+      "arrow": "↓",
+      "before": "79 km south of ",
+      "place": "Taipei",
+      "placeUrl": "/taiwan/taipei-city/taipei/",
+      "placeFlag": null,
+      "after": "",
+      "in": [
+        {
+          "name": "Taiwan",
+          "url": "/taiwan/",
+          "flag": "/flags/tw.png"
+        }
+      ],
+      "nearby": [],
+      "far": false,
+      "facts": [],
+      "path": null
     },
     {
-      "eq": {
-        "id": "1357699",
-        "time": "1794509310",
-        "location_depth": "50",
-        "location_offshore": "1",
-        "location_text": "NEAR EAST COAST OF HONSHU, JAPAN",
-        "location_nearest_timezone": "Asia/Tokyo",
-        "metric_magnitude": "3.6",
-        "metric_felt": "0",
-        "metric_mmi": "0",
-        "metric_sig": "0",
-        "alert_level": false,
-        "alert_tsunami": "0",
-        "usgs_code": false,
-        "location_lat": "36.8",
-        "location_lng": "140.9",
-        "news_link": false,
-        "news_title": false,
-        "time_utc": "Nov 12, 2026 18:48",
-        "time_nearest_timezone": "Nov 13, 2026 03:48",
-        "time_nearest_timezone_12hr": "Nov 13, 2026 03:48AM",
-        "local_timezone": "Asia/Tokyo",
-        "local_timezone_short": "Tokyo"
-      },
-      "dist": "28",
-      "dir": "S",
-      "place": {
-        "place": "Iwaki",
-        "url": "japan/fukushima/iwaki/",
-        "place_id": "566"
-      }
+      "id": 3960185,
+      "magnitude": "4.0",
+      "color": "#daa70c",
+      "textColor": "#111827",
+      "latitude": 38.7,
+      "longitude": 141.3,
+      "time": "2026-12-30T07:32:00Z",
+      "localTime": "30 Dec, 16:32",
+      "depth": "110 km deep",
+      "clock": "16:32",
+      "distanceKm": 61.2,
+      "depthKm": 110,
+      "arrow": "↗",
+      "before": "61 km northeast of ",
+      "place": "Sendai",
+      "placeUrl": "/japan/miyagi/sendai/",
+      "placeFlag": null,
+      "after": "",
+      "in": [
+        {
+          "name": "Miyagi",
+          "url": "/japan/miyagi/",
+          "flag": null
+        }
+      ],
+      "nearby": [],
+      "far": false,
+      "facts": [],
+      "path": null
     }
-  ]
+  ],
+  "recent": {
+    "id": 3960829,
+    "magnitude": "4.2",
+    "color": "#daa70c",
+    "textColor": "#111827",
+    "latitude": 43.49,
+    "longitude": 147.7,
+    "time": "2026-12-31T15:46:11Z",
+    "localTime": "1 Jan 2027, 00:46",
+    "depth": "50 km deep",
+    "clock": "00:46",
+    "distanceKm": 275.4,
+    "depthKm": 50,
+    "arrow": "→",
+    "before": "275 km east of ",
+    "place": "Kushiro",
+    "placeUrl": "/japan/hokkaido/kushiro/",
+    "placeFlag": null,
+    "after": "",
+    "in": [
+      {
+        "name": "Hokkaido",
+        "url": "/japan/hokkaido/",
+        "flag": null
+      }
+    ],
+    "nearby": [],
+    "far": false,
+    "facts": [],
+    "path": null
+  },
+  "checkedSecondsAgo": 2
 }

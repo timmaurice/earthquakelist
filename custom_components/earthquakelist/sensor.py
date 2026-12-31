@@ -54,13 +54,8 @@ def _earthquake_to_dict(earthquake: EarthquakeData) -> dict[str, object]:
         "alert_tsunami": earthquake.alert_tsunami,
         "mmi": earthquake.mmi,
         "felt": earthquake.felt,
-        "significance": earthquake.significance,
         "usgs_code": earthquake.usgs_code,
         "news_link": earthquake.news_link,
-        "news_title": earthquake.news_title,
-        "offshore": earthquake.offshore,
-        "local_timezone": earthquake.local_timezone,
-        "local_timezone_short": earthquake.local_timezone_short,
     }
     return {key: value for key, value in data.items() if value is not None}
 

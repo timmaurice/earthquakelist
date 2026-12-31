@@ -303,13 +303,6 @@ export class EarthquakeListCard extends LitElement implements LovelaceCard {
         </span>`,
       );
     }
-    if (eq.offshore) {
-      chips.push(
-        html`<span class="meta-chip" title=${localize(this.hass, 'card.offshore')}>
-          <ha-icon icon="mdi:waves"></ha-icon>
-        </span>`,
-      );
-    }
     if (eq.felt !== undefined && eq.felt > 0) {
       chips.push(
         html`<span class="meta-chip" title=${localize(this.hass, 'card.felt_reports', { count: eq.felt })}>
@@ -324,17 +317,8 @@ export class EarthquakeListCard extends LitElement implements LovelaceCard {
     // Lit attribute bindings do not sanitize URLs, so an unexpected scheme has to be
     // dropped here - the map popup applies the same guard.
     if (!isSafeUrl(eq.news_link)) return nothing;
-    // The generated headlines restate the magnitude and place already shown in the row
-    // ("Shallow M6.0 Earthquake struck ... 104km from Kaohsiung in Taiwan"), so they go in
-    // the tooltip and the link itself stays short.
     const label = localize(this.hass, 'card.read_more');
-    return html`<a
-      class="news-link"
-      href=${eq.news_link}
-      target="_blank"
-      rel="noopener noreferrer"
-      title=${eq.news_title ?? label}
-    >
+    return html`<a class="news-link" href=${eq.news_link} target="_blank" rel="noopener noreferrer">
       <ha-icon icon="mdi:newspaper-variant-outline"></ha-icon><span class="news-link-text">${label}</span>
     </a>`;
   }

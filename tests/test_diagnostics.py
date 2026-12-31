@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
 import json
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -48,9 +48,6 @@ async def test_diagnostics_include_the_entry_and_the_coordinator_data() -> None:
         direction="N",
         usgs_code="us7000sseh",
         news_link="https://example.com/m5-6-earthquake-corfu",
-        news_title="M5.6 earthquake 45 km from Corfu",
-        local_timezone="Europe/Athens",
-        local_timezone_short="Athens",
     )
     coordinator = SimpleNamespace(
         data=[earthquake],

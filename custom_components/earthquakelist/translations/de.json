@@ -17,14 +17,15 @@
           "max_distance": "Maximale Entfernung (km)"
         },
         "data_description": {
-          "max_distance": "Bei einer Region oder einem Land wird die Entfernung ab einem einzelnen Referenzpunkt darin gemessen, nicht ab der gesamten Fläche – bei zu wenigen Treffern einen deutlich höheren Wert verwenden."
+          "max_distance": "Bei einer Region oder einem Land wird die Entfernung ab dem nächstgelegenen Ort darin gemessen. Alles über 300 km umfasst die ganze Region oder das ganze Land. Bei einem Ort sind jenseits von 300 km nur stärkere Erdbeben enthalten."
         }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zu earthquakelist.org fehlgeschlagen. Bitte Internetverbindung prüfen.",
       "no_results": "Keine passenden Orte gefunden. Bitte einen anderen Suchbegriff versuchen.",
-      "invalid_place": "Bitte einen Ort aus der Liste auswählen."
+      "invalid_place": "Bitte einen Ort aus der Liste auswählen.",
+      "no_own_page": "earthquakelist.org hat keine Seite für diesen Ort. Bitte nach einem größeren Ort in der Nähe suchen."
     },
     "abort": {
       "already_configured": "Dieser Ort ist bereits konfiguriert."
@@ -40,7 +41,7 @@
           "max_distance": "Maximale Entfernung (km)"
         },
         "data_description": {
-          "max_distance": "Bei einer Region oder einem Land wird die Entfernung ab einem einzelnen Referenzpunkt darin gemessen, nicht ab der gesamten Fläche – bei zu wenigen Treffern einen deutlich höheren Wert verwenden."
+          "max_distance": "Bei einer Region oder einem Land wird die Entfernung ab dem nächstgelegenen Ort darin gemessen. Alles über 300 km umfasst die ganze Region oder das ganze Land. Bei einem Ort sind jenseits von 300 km nur stärkere Erdbeben enthalten."
         }
       }
     }

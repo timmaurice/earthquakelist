@@ -1,1 +1,15 @@
-{"success":true,"data":[{"link_url":"greece\/ionian-islands\/corfu\/","name":"Corfu","geo_type":"place","geo_id":"2042","match":11,"desc":"Place in Ionian Islands, Greece","code":"GR","population":"27003"}]}
+{
+  "results": [
+    {
+      "name": "Corfu",
+      "type": "place",
+      "in": "Ionian Islands, Greece",
+      "url": "/greece/ionian-islands/corfu/",
+      "flag": "/flags/gr.png",
+      "at": [
+        19.92016,
+        39.62441
+      ]
+    }
+  ]
+}
