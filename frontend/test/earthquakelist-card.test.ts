@@ -612,11 +612,11 @@ describe('EarthquakeListCard', () => {
     expect(empty?.textContent).toContain('No earthquakes match the filter (M ≥ 3, ≤ 50 km)');
   });
 
-  it('shows offshore and felt-report info in the summary and list-item meta', async () => {
+  it('shows felt-report info in the summary and list-item meta', async () => {
     const entityId = 'sensor.earthquakelist_japan_latest_earthquake';
     const earthquakes = [
-      { magnitude: 6.1, place: 'Naha', time: '2026-07-02T00:00:00+00:00', offshore: true, felt: 312 },
-      { magnitude: 5.1, place: 'Sendai', time: '2026-07-01T00:00:00+00:00', offshore: false, felt: 0 },
+      { magnitude: 6.1, place: 'Naha', time: '2026-07-02T00:00:00+00:00', felt: 312 },
+      { magnitude: 5.1, place: 'Sendai', time: '2026-07-01T00:00:00+00:00', felt: 0 },
     ];
     const card = new EarthquakeListCard();
     card.hass = makeHass({
@@ -636,18 +636,16 @@ describe('EarthquakeListCard', () => {
 
     const summaryMeta = card.shadowRoot?.querySelector('.summary-meta') as HTMLElement;
     const summaryChips = Array.from(summaryMeta.querySelectorAll('.meta-chip'));
-    expect(summaryChips.some((chip) => chip.getAttribute('title') === 'Offshore')).toBe(true);
     const feltChip = summaryChips.find((chip) => chip.getAttribute('title') === 'Felt by 312');
     expect(feltChip?.textContent).toContain('312');
 
-    // Sendai (offshore: false, felt: 0) should show neither chip
+    // Sendai (felt: 0) should not show the chip
     const itemMeta = card.shadowRoot?.querySelector('.quake-item-meta') as HTMLElement;
     const itemChips = Array.from(itemMeta.querySelectorAll('.meta-chip'));
-    expect(itemChips.some((chip) => chip.getAttribute('title') === 'Offshore')).toBe(false);
     expect(itemChips.some((chip) => (chip.getAttribute('title') ?? '').startsWith('Felt by'))).toBe(false);
   });
 
-  it('renders a news link when news_link is present, using news_title as the label', async () => {
+  it('renders a news link when news_link is present', async () => {
     const entityId = 'sensor.earthquakelist_japan_latest_earthquake';
     const earthquakes = [
       {
@@ -655,7 +653,6 @@ describe('EarthquakeListCard', () => {
         place: 'Naha',
         time: '2026-07-02T00:00:00+00:00',
         news_link: 'https://example.com/article',
-        news_title: 'Major earthquake strikes Naha',
       },
     ];
     const card = new EarthquakeListCard();
@@ -679,10 +676,7 @@ describe('EarthquakeListCard', () => {
     expect(link?.getAttribute('href')).toBe('https://example.com/article');
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
-    // The headline only restates the row's own magnitude and place, so it is the tooltip
-    // and the link text stays short.
     expect(link?.textContent?.trim()).toBe('Read more');
-    expect(link?.getAttribute('title')).toBe('Major earthquake strikes Naha');
   });
 
   it('does not render a news link when news_link is absent', async () => {

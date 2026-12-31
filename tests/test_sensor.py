@@ -1,17 +1,16 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from importlib import import_module
-import json
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
-
 from homeassistant.const import ATTR_ICON
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.icon import async_get_icons
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.earthquakelist import PLATFORMS
 from custom_components.earthquakelist.const import DOMAIN
@@ -43,13 +42,8 @@ def test_earthquake_to_dict_includes_all_parsed_fields() -> None:
         alert_tsunami=True,
         mmi=6.2,
         felt=312,
-        significance=680,
         usgs_code="us7000sseh",
         news_link="https://example.com/news",
-        news_title="Strong earthquake felt across the region",
-        offshore=True,
-        local_timezone="Europe/Athens",
-        local_timezone_short="Athens",
     )
 
     result = _earthquake_to_dict(earthquake)
@@ -69,13 +63,8 @@ def test_earthquake_to_dict_includes_all_parsed_fields() -> None:
         "alert_tsunami": True,
         "mmi": 6.2,
         "felt": 312,
-        "significance": 680,
         "usgs_code": "us7000sseh",
         "news_link": "https://example.com/news",
-        "news_title": "Strong earthquake felt across the region",
-        "offshore": True,
-        "local_timezone": "Europe/Athens",
-        "local_timezone_short": "Athens",
     }
 
 
@@ -87,8 +76,8 @@ def test_earthquake_to_dict_handles_missing_optional_fields() -> None:
 
     assert None not in result.values()
     assert result["id"] == "1"
-    assert result["offshore"] is False
-    for key in ("magnitude", "time", "latitude", "news_link", "local_timezone"):
+    assert result["alert_tsunami"] is False
+    for key in ("magnitude", "time", "latitude", "news_link"):
         assert key not in result
 
 
@@ -250,7 +239,6 @@ def test_the_latest_quake_is_also_in_the_top_level_attributes() -> None:
     assert attributes == {
         "depth_km": 10,
         "alert_tsunami": False,
-        "offshore": False,
         "monitored_place": "Corfu",
         "min_magnitude": 3.0,
         "max_distance": 50,

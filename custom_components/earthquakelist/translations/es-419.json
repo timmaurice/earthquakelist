@@ -17,14 +17,15 @@
           "max_distance": "Distancia máxima (km)"
         },
         "data_description": {
-          "max_distance": "En una región o país, la distancia se mide desde un único punto de referencia dentro de ella, no desde toda el área: usa un valor mucho mayor si monitoreas una región o país grande y ves muy pocos resultados."
+          "max_distance": "En una región o país, la distancia se mide desde la localidad más cercana dentro de ella. Un valor superior a 300 km abarca toda la región o el país. Para una localidad, más allá de 300 km solo se incluyen los sismos más fuertes."
         }
       }
     },
     "error": {
       "cannot_connect": "No se pudo conectar con earthquakelist.org. Revisa tu conexión a internet.",
       "no_results": "No se encontraron ubicaciones coincidentes. Prueba con otro término de búsqueda.",
-      "invalid_place": "Selecciona una ubicación de la lista."
+      "invalid_place": "Selecciona una ubicación de la lista.",
+      "no_own_page": "earthquakelist.org no tiene una página para esta localidad. Busca una localidad más grande cercana."
     },
     "abort": {
       "already_configured": "Esta ubicación ya está configurada."
@@ -40,7 +41,7 @@
           "max_distance": "Distancia máxima (km)"
         },
         "data_description": {
-          "max_distance": "En una región o país, la distancia se mide desde un único punto de referencia dentro de ella, no desde toda el área: usa un valor mucho mayor si monitoreas una región o país grande y ves muy pocos resultados."
+          "max_distance": "En una región o país, la distancia se mide desde la localidad más cercana dentro de ella. Un valor superior a 300 km abarca toda la región o el país. Para una localidad, más allá de 300 km solo se incluyen los sismos más fuertes."
         }
       }
     }

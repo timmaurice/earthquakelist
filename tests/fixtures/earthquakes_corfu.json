@@ -1,38 +1,136 @@
 {
-  "success": true,
-  "data": [
+  "quakes": [
     {
-      "eq": {
-        "id": "1294817",
-        "time": "1781239328",
-        "location_depth": "10",
-        "location_offshore": "1",
-        "location_text": "11 km SE of Himar\u00eb, Albania",
-        "location_nearest_timezone": "Europe/Tirane",
-        "metric_magnitude": "4.0",
-        "metric_felt": "0",
-        "metric_mmi": "0",
-        "metric_sig": "246",
-        "alert_level": false,
-        "alert_tsunami": "0",
-        "usgs_code": "us7000sseh",
-        "location_lat": "40.022",
-        "location_lng": "19.8391",
-        "news_link": false,
-        "news_title": false,
-        "time_utc": "Jun 12, 2026 04:42",
-        "time_nearest_timezone": "Jun 12, 2026 07:42",
-        "time_nearest_timezone_12hr": "Jun 12, 2026 07:42AM",
-        "local_timezone": "Europe/Athens",
-        "local_timezone_short": "Athens"
-      },
-      "dist": "45",
-      "dir": "N",
-      "place": {
-        "place": "Corfu",
-        "url": "greece/ionian-islands/corfu/",
-        "place_id": "2042"
-      }
+      "id": 30845,
+      "magnitude": "3.8",
+      "color": "#daa70c",
+      "textColor": "#111827",
+      "latitude": 39.4753,
+      "longitude": 20.3279,
+      "time": "2026-10-27T00:34:52Z",
+      "localTime": "27 Oct, 02:34",
+      "depth": "9 km deep",
+      "clock": "02:34",
+      "distanceKm": 38.692,
+      "depthKm": 9.4,
+      "arrow": "↘",
+      "before": "39 km southeast of ",
+      "place": "Corfu",
+      "placeUrl": null,
+      "placeFlag": null,
+      "after": "",
+      "in": [],
+      "nearby": [
+        {
+          "name": "Albania",
+          "url": "/albania/"
+        },
+        {
+          "name": "North Macedonia",
+          "url": "/north-macedonia/"
+        },
+        {
+          "name": "Italy",
+          "url": "/italy/"
+        }
+      ],
+      "far": false,
+      "facts": [],
+      "path": null
+    },
+    {
+      "id": 71960,
+      "magnitude": "4.1",
+      "color": "#daa70c",
+      "textColor": "#111827",
+      "latitude": 40.072,
+      "longitude": 19.8758,
+      "time": "2026-06-12T04:42:07Z",
+      "localTime": "12 Jun, 06:42",
+      "depth": "10 km deep",
+      "clock": "06:42",
+      "distanceKm": 49.914,
+      "depthKm": 10,
+      "arrow": "↑",
+      "before": "50 km north of ",
+      "place": "Corfu",
+      "placeUrl": null,
+      "placeFlag": null,
+      "after": "",
+      "in": [],
+      "nearby": [
+        {
+          "name": "Albania",
+          "url": "/albania/"
+        },
+        {
+          "name": "North Macedonia",
+          "url": "/north-macedonia/"
+        },
+        {
+          "name": "Italy",
+          "url": "/italy/"
+        },
+        {
+          "name": "Montenegro",
+          "url": "/montenegro/"
+        },
+        {
+          "name": "Kosovo",
+          "url": "/kosovo/"
+        }
+      ],
+      "far": false,
+      "facts": [],
+      "path": null
+    },
+    {
+      "id": 106462,
+      "magnitude": "3.0",
+      "color": "#acab00",
+      "textColor": "#111827",
+      "latitude": 39.604,
+      "longitude": 20.0192,
+      "time": "2026-04-24T01:59:39Z",
+      "localTime": "24 Apr, 04:59",
+      "depth": "8 km deep",
+      "clock": "04:59",
+      "distanceKm": 8.782,
+      "depthKm": 8,
+      "arrow": "→",
+      "before": "9 km east of ",
+      "place": "Corfu",
+      "placeUrl": null,
+      "placeFlag": null,
+      "after": "",
+      "in": [],
+      "nearby": [
+        {
+          "name": "Albania",
+          "url": "/albania/"
+        },
+        {
+          "name": "North Macedonia",
+          "url": "/north-macedonia/"
+        },
+        {
+          "name": "Italy",
+          "url": "/italy/"
+        },
+        {
+          "name": "Montenegro",
+          "url": "/montenegro/"
+        },
+        {
+          "name": "Kosovo",
+          "url": "/kosovo/"
+        }
+      ],
+      "far": false,
+      "facts": [],
+      "path": null
     }
-  ]
+  ],
+  "recent": null,
+  "checkedSecondsAgo": 2
 }

@@ -20,9 +20,8 @@ const EARTHQUAKE = {
   depth_km: 10,
   distance_km: 42,
   direction: 'SE',
-  alert_level: null, // parser.py normalises the API's false to None
+  alert_level: null,
   alert_tsunami: false,
-  offshore: false,
 };
 
 const DASHBOARD = {

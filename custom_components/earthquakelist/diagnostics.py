@@ -29,10 +29,7 @@ TO_REDACT = {
     "longitude",
     "distance_km",
     "direction",
-    "local_timezone",
-    "local_timezone_short",
     "news_link",
-    "news_title",
 }
 
 

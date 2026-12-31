@@ -26,6 +26,7 @@ import sys
 
 from live_api import (
     FIXTURES,
+    LISTS,
     QUERIES,
     FetchError,
     FormatError,
@@ -45,16 +46,19 @@ async def main(names: list[str], check: bool) -> int:
     async with make_session() as session:
         for name in names or QUERIES:
             try:
-                live = await fetch(session, QUERIES[name])
+                live = await fetch(session, *QUERIES[name])
             except (FetchError, FormatError) as err:
                 print(f"{name}: not fetched - {err}")
                 status = 1
                 continue
-            if not isinstance(live, dict) or not live.get("success"):
-                print(f"{name}: the API did not report success - kept as it was.")
+            records = LISTS[QUERIES[name][0]]
+            if not isinstance(live, dict) or not live.get(records):
+                print(f"{name}: the API sent no {records} - kept as it was.")
                 status = 1
                 continue
 
+            # The API always sends 25 quakes; three show the format as well.
+            live[records] = live[records][:3]
             path = FIXTURES / name
             old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
             gone = sorted(keys(old) - keys(live))

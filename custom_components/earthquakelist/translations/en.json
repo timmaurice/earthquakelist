@@ -17,14 +17,15 @@
           "max_distance": "Maximum distance (km)"
         },
         "data_description": {
-          "max_distance": "For a region or country, distance is measured from a single reference point inside it, not the whole area — use a much larger value if you monitor a large region/country and see too few matches."
+          "max_distance": "For a region or country, distance is measured from the nearest town in it. Anything above 300 km covers the whole region or country. For a place, only stronger earthquakes are included beyond 300 km."
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to earthquakelist.org. Please check your internet connection.",
       "no_results": "No matching locations found. Try a different search term.",
-      "invalid_place": "Please select a location from the list."
+      "invalid_place": "Please select a location from the list.",
+      "no_own_page": "earthquakelist.org has no page for this place. Please search for a larger place nearby."
     },
     "abort": {
       "already_configured": "This location is already configured."
@@ -40,7 +41,7 @@
           "max_distance": "Maximum distance (km)"
         },
         "data_description": {
-          "max_distance": "For a region or country, distance is measured from a single reference point inside it, not the whole area — use a much larger value if you monitor a large region/country and see too few matches."
+          "max_distance": "For a region or country, distance is measured from the nearest town in it. Anything above 300 km covers the whole region or country. For a place, only stronger earthquakes are included beyond 300 km."
         }
       }
     }

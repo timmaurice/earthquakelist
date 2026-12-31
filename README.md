@@ -15,7 +15,7 @@ This custom integration for Home Assistant fetches earthquake data directly from
 
 - **Global Coverage**: Monitor any place, region or country listed on earthquakelist.org.
 - **Configurable Filter**: Set a minimum magnitude and maximum distance to determine which earthquakes match.
-- **Detailed Attributes**: Location, time, depth, distance & direction from the monitored point, tsunami and USGS impact-level flags, whether the epicenter was offshore, felt reports, Mercalli intensity, significance, the USGS reference code, related news coverage, and up to 10 recent matching earthquakes.
+- **Detailed Attributes**: Location, time, depth, distance & direction from the monitored point, tsunami and USGS impact-level flags, felt reports, Mercalli intensity, the USGS reference code, a link to more about the earthquake, and up to 10 recent matching earthquakes.
 - **Device per Location**: Creates a dedicated device in Home Assistant for each monitored location.
 - **Bundled Lovelace Card**: Magnitude badge, tsunami and USGS impact-level badges, a MapLibre GL map with magnitude-colored markers and detail popups, and a previous-earthquakes list — configurable per place via a GUI editor.
 - **Private by default**: the map's tiles are served through Home Assistant itself where possible, so your location is not sent to a third party — see [Map tile privacy](#map-tile-privacy).
@@ -81,31 +81,30 @@ Configuration is done entirely through the Home Assistant UI:
 3.  Search for the place, region or country you want to monitor and select it from the results.
 4.  Set the minimum magnitude and maximum distance (in km) used to determine the latest matching earthquake.
 
+The magnitude filter starts at 2.0, because earthquakelist.org has no weaker ones. For a region or country, the distance is measured from the nearest town in it, and anything above 300 km covers all of it. For a place, only stronger earthquakes are included beyond 300 km, up to 1,250 km away.
+
 These filter values can be changed at any time via the integration's **Configure** option.
 
 ## Created Sensors
 
 For each configured location, a device with a single **Latest Earthquake** sensor is created (entity ID `sensor.earthquakelist_<location>_latest_earthquake`). Its state is the magnitude of the latest earthquake matching the configured filter (e.g. `3.5`), with the following attributes:
 
-| Attribute                                 | Description                                                                                                                                                  |
-| :---------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `place` / `location`                      | Nearest named place, and the API's human-readable location description.                                                                                      |
-| `time`                                    | UTC timestamp of the earthquake.                                                                                                                             |
-| `depth_km`                                | Depth of the earthquake, in kilometers.                                                                                                                      |
-| `distance_km` / `direction`               | Distance and compass direction from the monitored point (e.g. `45`, `N`).                                                                                    |
-| `latitude` / `longitude`                  | Coordinates of the earthquake.                                                                                                                               |
-| `alert_level`                             | USGS PAGER _impact_ level (`green`/`yellow`/`orange`/`red`), if one was issued. Distinct from a tsunami alert; `green` means no significant impact expected. |
-| `alert_tsunami`                           | USGS flags this for large earthquakes in oceanic regions. Per USGS it does not indicate that a tsunami did or will occur, so the card labels it "possible".  |
-| `mmi`                                     | Modified Mercalli Intensity — reported shaking severity, if available.                                                                                       |
-| `felt`                                    | Number of "did you feel it?" reports.                                                                                                                        |
-| `significance`                            | USGS significance score (a rough combined measure of magnitude, impact, and recency).                                                                        |
-| `usgs_code`                               | USGS event reference code.                                                                                                                                   |
-| `news_link` / `news_title`                | Link and headline of related news coverage, if any exists.                                                                                                   |
-| `offshore`                                | Whether the earthquake's epicenter was offshore.                                                                                                             |
-| `local_timezone` / `local_timezone_short` | IANA timezone name and short label (e.g. `Europe/Athens`, `Athens`) for the earthquake's location.                                                           |
-| `monitored_place`                         | Display name of the configured location.                                                                                                                     |
-| `min_magnitude` / `max_distance`          | The currently configured filter values.                                                                                                                      |
-| `earthquakes`                             | List of up to 10 recent matches — powers the Lovelace card's map and list.                                                                                   |
+| Attribute                        | Description                                                                                                                                                  |
+| :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `place` / `location`             | Nearest named place, alone and with its region and country.                                                                                                  |
+| `time`                           | UTC timestamp of the earthquake.                                                                                                                             |
+| `depth_km`                       | Depth of the earthquake, in kilometers.                                                                                                                      |
+| `distance_km` / `direction`      | Distance and compass direction from the monitored point (e.g. `45`, `N`).                                                                                    |
+| `latitude` / `longitude`         | Coordinates of the earthquake.                                                                                                                               |
+| `alert_level`                    | USGS PAGER _impact_ level (`green`/`yellow`/`orange`/`red`), if one was issued. Distinct from a tsunami alert; `green` means no significant impact expected. |
+| `alert_tsunami`                  | USGS flags this for large earthquakes in oceanic regions. Per USGS it does not indicate that a tsunami did or will occur, so the card labels it "possible".  |
+| `mmi`                            | Strongest shaking on the Modified Mercalli Intensity scale (`1`-`12`), if available.                                                                         |
+| `felt`                           | Number of "did you feel it?" reports.                                                                                                                        |
+| `usgs_code`                      | USGS event reference code.                                                                                                                                   |
+| `news_link`                      | Link to the page about the earthquake on earthquakelist.org, if it has one.                                                                                  |
+| `monitored_place`                | Display name of the configured location.                                                                                                                     |
+| `min_magnitude` / `max_distance` | The currently configured filter values.                                                                                                                      |
+| `earthquakes`                    | List of up to 10 recent matches — powers the Lovelace card's map and list.                                                                                   |
 
 ## Lovelace Card
 

@@ -1,32 +1,25 @@
 {
-  "success": true,
-  "data": [
+  "results": [
     {
-      "link_url": "greece/",
       "name": "Greece",
-      "geo_type": "country",
-      "geo_id": "21",
-      "match": -3,
-      "desc": "Country in Europe",
-      "code": "GR"
+      "type": "country",
+      "in": null,
+      "url": "/greece/",
+      "flag": "/flags/gr.png"
     },
     {
-      "link_url": "greece/west-greece/",
       "name": "West Greece",
-      "geo_type": "region",
-      "geo_id": "407",
-      "match": 15,
-      "desc": "Region in Greece",
-      "code": "GR"
+      "type": "region",
+      "in": "Greece",
+      "url": "/greece/west-greece/",
+      "flag": "/flags/gr.png"
     },
     {
-      "link_url": "greece/central-greece/",
       "name": "Central Greece",
-      "geo_type": "region",
-      "geo_id": "412",
-      "match": 18,
-      "desc": "Region in Greece",
-      "code": "GR"
+      "type": "region",
+      "in": "Greece",
+      "url": "/greece/central-greece/",
+      "flag": "/flags/gr.png"
     }
   ]
 }

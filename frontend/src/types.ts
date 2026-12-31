@@ -77,13 +77,8 @@ export interface EarthquakeListItem {
   alert_tsunami?: boolean;
   mmi?: number;
   felt?: number;
-  significance?: number;
   usgs_code?: string;
   news_link?: string;
-  news_title?: string;
-  offshore?: boolean;
-  local_timezone?: string;
-  local_timezone_short?: string;
 }
 
 // What the card reads. The sensor also has the latest quake's fields at the top level, for

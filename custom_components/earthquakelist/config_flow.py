@@ -10,7 +10,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .api import EarthquakeListAPI
+from .api import EarthquakeListAPI, EarthquakeListApiError
 from .const import (
     CONF_DISPLAY_NAME,
     CONF_GEO_ID,
@@ -41,10 +41,8 @@ MIN_MAGNITUDE_SELECTOR = selector.NumberSelector(
 MAX_DISTANCE_SELECTOR = selector.NumberSelector(
     selector.NumberSelectorConfig(
         min=1,
-        # Distance is measured from a single reference point within the
-        # monitored place/region/country, not from its edges — a large country
-        # can need a distance far beyond a "place" filter's typical range to
-        # still match earthquakes near its far side.
+        # The API filters up to 300 km. Entries of older versions can have more,
+        # which covers a whole region or country (see api.py).
         max=20000,
         step=1,
         mode=selector.NumberSelectorMode.BOX,
@@ -105,14 +103,24 @@ class EarthquakeListConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if result is None:
                 errors[CONF_PLACE] = "invalid_place"
             else:
-                await self.async_set_unique_id(f"{result.geo_type}_{result.geo_id}")
+                try:
+                    geo_id = await EarthquakeListAPI(self.hass).get_geo_id(result)
+                except EarthquakeListApiError as err:
+                    _LOGGER.debug("Location lookup failed: %s", err)
+                    errors["base"] = "cannot_connect"
+                else:
+                    if geo_id is None:
+                        errors[CONF_PLACE] = "no_own_page"
+
+            if not errors:
+                await self.async_set_unique_id(f"{result.geo_type}_{geo_id}")
                 self._abort_if_unique_id_configured()
 
                 return self.async_create_entry(
                     title=f"{result.display_name} Earthquakes",
                     data={
                         CONF_GEO_TYPE: result.geo_type,
-                        CONF_GEO_ID: result.geo_id,
+                        CONF_GEO_ID: geo_id,
                         CONF_PLACE: result.name,
                         CONF_DISPLAY_NAME: result.display_name,
                         CONF_MIN_MAGNITUDE: user_input[CONF_MIN_MAGNITUDE],
