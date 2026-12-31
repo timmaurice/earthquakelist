@@ -9,10 +9,19 @@ import { EarthquakeListItem, HomeAssistant } from '../src/types';
 // a real `import('maplibre-gl')` on mount, and the real module wants a WebGL context jsdom has not
 // got.
 const { maplibreMock, mapConstructor, setWorkerUrl } = vi.hoisted(() => {
+  const makeHandlerMock = () => ({ enable: vi.fn(), disable: vi.fn() });
   const mapInstanceMock = {
     addControl: vi.fn(),
     on: vi.fn(),
     off: vi.fn(),
+    dragPan: makeHandlerMock(),
+    scrollZoom: makeHandlerMock(),
+    doubleClickZoom: makeHandlerMock(),
+    touchZoomRotate: makeHandlerMock(),
+    touchPitch: makeHandlerMock(),
+    dragRotate: makeHandlerMock(),
+    boxZoom: makeHandlerMock(),
+    keyboard: makeHandlerMock(),
     getContainer: vi.fn(() => document.createElement('div')),
     resize: vi.fn(),
     remove: vi.fn(),
@@ -109,6 +118,7 @@ describe('the MapLibre worker URL in a mounted map', () => {
   // constructor. Setting it afterwards is as good as not setting it: no worker, no vector tile
   // parsing, and a map that stays empty without raising anything.
   it('is set once, before the first map is constructed, for any number of maps', async () => {
+    const error = vi.spyOn(console, 'error');
     // Mounted one after the other, not all at once: two `import('maplibre-gl')` calls in flight at
     // the same time race vitest's module mock, and the loser gets the real MapLibre, which then
     // dies on jsdom's missing WebGL2 context.
@@ -122,6 +132,8 @@ describe('the MapLibre worker URL in a mounted map', () => {
       });
     }
 
+    // A failed map is retried, and the retries would count as maps above.
+    expect(error).not.toHaveBeenCalled();
     expect(setWorkerUrl).toHaveBeenCalledTimes(1);
     expect(setWorkerUrl.mock.invocationCallOrder[0]).toBeLessThan(mapConstructor.mock.invocationCallOrder[0]);
 

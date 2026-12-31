@@ -7,9 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
-
 from homeassistant.config_entries import ConfigEntryState
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.earthquakelist import PLATFORMS
 from custom_components.earthquakelist.const import DOMAIN

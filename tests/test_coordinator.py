@@ -6,9 +6,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
-
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.earthquakelist.api import EarthquakeListApiError
 from custom_components.earthquakelist.const import DOMAIN
