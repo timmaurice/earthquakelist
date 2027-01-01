@@ -3,7 +3,7 @@
 pytest-homeassistant
 # Core's own pins for everything else. The package metadata leaves indirect ones such as
 # habluetooth open, and their newest release can be too new for the current core.
--c https://raw.githubusercontent.com/home-assistant/core/master/homeassistant/package_constraints.txt
+--constraint https://raw.githubusercontent.com/home-assistant/core/master/homeassistant/package_constraints.txt
 pytest
 pytest-asyncio
 pytest-socket
